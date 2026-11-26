@@ -112,8 +112,10 @@ See [SECURITY.md](SECURITY.md).
 ## Project links
 
 - [Project landing page](https://nadeemalamseo.github.io/technical-seo-url-checker/)
-- [v0.1.0 release](https://github.com/nadeemalamseo/technical-seo-url-checker/releases/tag/v0.1.0)
-- [Download v0.1.0 ZIP](https://github.com/nadeemalamseo/technical-seo-url-checker/archive/refs/tags/v0.1.0.zip)
+- [Download latest source ZIP from main](https://github.com/nadeemalamseo/technical-seo-url-checker/archive/refs/heads/main.zip)
+- [Existing v0.1.0 release (historical snapshot)](https://github.com/nadeemalamseo/technical-seo-url-checker/releases/tag/v0.1.0)
+
+The v0.1.0 release is an earlier snapshot and does not include the latest response-size and URL-validation improvements on the main branch.
 
 ## License
 
