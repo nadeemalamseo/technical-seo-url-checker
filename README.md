@@ -10,12 +10,15 @@ A practical URL-level technical SEO checker for HTTP status, redirects, canonica
 - HTML title and meta description
 - Meta robots directives
 - `X-Robots-Tag` response directives
+- Bounded response-body reads (2 MiB by default)
+- Configurable request timeout and redirect ceiling
+- Basic URL validation, including malformed ports and embedded-credential rejection
 - Canonical URL presence and multiplicity
 - Canonical-to-final-URL comparison
 - HTTP-to-HTTPS upgrade
 - Basic evidence that may affect URL-level technical SEO review
 
-The checker reports **observable page and HTTP evidence**. It does not claim to know whether a search engine has indexed a URL, which canonical a search engine selected, or how a page will rank.
+The checker reports **observable page and HTTP evidence**. Its robots checks cover HTML `meta name=robots` and the HTTP `X-Robots-Tag` header; it does not download or evaluate a site's `robots.txt` file. It does not claim to know whether a search engine has indexed a URL, which canonical a search engine selected, or how a page will rank.
 
 ## Requirements
 
