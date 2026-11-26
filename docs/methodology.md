@@ -50,7 +50,8 @@ Multiple canonical elements are reported because they create conflicting impleme
 
 ## Request safety and resource limits
 
-- The default request timeout is 20 seconds.
+- The default Requests timeout is 20 seconds. Requests uses this as a connection/read inactivity timeout, not a hard total wall-clock deadline for the complete download.
+- The response-size ceiling limits how many response-body bytes the checker consumes; it is not a total-duration guarantee.
 - The response body is streamed in chunks rather than read without a ceiling.
 - The default maximum response body is 2 MiB (2,097,152 bytes).
 - The default redirect ceiling is 10 hops.
