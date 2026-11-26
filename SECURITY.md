@@ -15,7 +15,7 @@ This project is a local command-line diagnostic that makes outbound HTTP request
 
 ## Server-side integration warning
 
-If this code is embedded in a web application or run on a shared server, untrusted users may attempt to make it request internal services or cloud metadata endpoints (server-side request forgery / SSRF). The CLI's URL syntax checks and response-size limit are not a complete SSRF defense. A server deployment must add destination allowlists or robust private-network/IP-range blocking, DNS-rebinding-aware connection controls, restricted outbound network access, authentication, rate limiting, and monitoring.
+If this code is embedded in a web application or run on a shared server, untrusted users may attempt to make it request internal services or cloud metadata endpoints (server-side request forgery / SSRF). The CLI's URL syntax checks and response-size limit are not a complete SSRF defense. Redirects can also move a request to a different destination, so a server deployment must disable automatic redirects or validate every redirect target. Add destination allowlists or robust private-network/IP-range blocking, DNS-rebinding-aware connection controls that bind validation to the actual connection, restricted outbound network access, authentication, rate limiting, and monitoring.
 
 ## Reporting a security concern
 
