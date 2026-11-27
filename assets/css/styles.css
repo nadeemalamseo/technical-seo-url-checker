@@ -210,3 +210,8 @@ input::placeholder, textarea::placeholder { color: #7a8b9b; opacity: 1; }
   .html-results { padding: 14px; }
   .finding-top { align-items: flex-start; flex-direction: column; gap: 7px; }
 }
+
+.file-input:focus-visible + .file-label {
+  outline: 3px solid rgba(79, 216, 255, .9);
+  outline-offset: 3px;
+}
