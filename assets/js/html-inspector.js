@@ -57,9 +57,18 @@
       !description ? "Add a concise, page-specific meta description." : description.length > 160 ? "Review the length and clarity. Search engines may generate a different snippet; 160 characters is not a fixed limit." : "A non-empty meta description is present in the supplied source."));
 
     const h1s = Array.from(doc.querySelectorAll("h1"));
-    findings.push(finding("h1", "H1 heading", h1s.length === 0 ? "ISSUE" : h1s.length > 1 ? "REVIEW" : "PASS",
-      h1s.length ? h1s.map(x => (x.textContent || "").trim()).filter(Boolean).join(" | ") + " (" + h1s.length + " found)" : "No H1 element found",
-      h1s.length === 0 ? "No H1 was found in this source. Check that the page has a clear main heading." : h1s.length > 1 ? "Multiple H1 elements were found. This is not automatically a ranking penalty; review whether they represent a clear page structure." : "One H1 element was found."));
+    const h1Texts = h1s.map(node => (node.textContent || "").replace(/\\s+/g, " ").trim());
+    const nonEmptyH1s = h1Texts.filter(Boolean);
+    const emptyH1Count = h1s.length - nonEmptyH1s.length;
+    const h1Status = !h1s.length || !nonEmptyH1s.length ? "ISSUE" : h1s.length > 1 ? "REVIEW" : "PASS";
+    const h1Evidence = !h1s.length ? "No H1 element found" :
+      (nonEmptyH1s.length ? nonEmptyH1s.join(" | ") : "No non-empty H1 text found") +
+      " (" + h1s.length + " found" + (emptyH1Count ? "; " + emptyH1Count + " empty" : "") + ")";
+    const h1Explanation = !h1s.length ? "No H1 was found in this source. Check that the page has a clear main heading." :
+      !nonEmptyH1s.length ? "An H1 element exists, but it contains no meaningful text. Add a descriptive main heading." :
+      h1s.length > 1 ? "Multiple H1 elements were found. This is not automatically a ranking penalty; review whether they represent a clear page structure." :
+      "One non-empty H1 element was found.";
+    findings.push(finding("h1", "H1 heading", h1Status, h1Evidence, h1Explanation));
 
     const lang = (doc.documentElement.getAttribute("lang") || "").trim();
     findings.push(finding("language", "HTML language", lang ? "PASS" : "REVIEW",
