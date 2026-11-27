@@ -177,3 +177,30 @@ Before SEO title/H1/URL lock:
 ## Change control
 
 The P1 fixes, regression test page and QA documentation were committed only to `work/browser-rebuild-phase-1`. No merge, deployment, WordPress, sitemap, cPanel or `main` branch change was performed.
+
+
+## Phase 7 — PASS semantics and link-check wording refinement
+
+The user approved moving to the wording and interpretation review after the P1 regression suite passed 9/9 in Chrome.
+
+### Copy changes committed
+- The status legend now says **PASS · check met** instead of **PASS · verified**. This avoids implying that every PASS certifies overall quality, correctness, crawlability or SEO performance.
+- HTML language PASS now explicitly means a non-empty `lang` attribute exists; language-code validity and content-language match are not verified.
+- Viewport PASS now explicitly means a non-empty viewport declaration exists; its settings and actual responsive layout are not validated.
+- Character encoding PASS now explicitly means a declaration exists in HTML; actual response encoding and declaration correctness are not verified.
+- Canonical PASS now describes one canonical declaration with href; search-engine acceptance/selection remains outside scope.
+- Image alt PASS now explicitly means the attribute exists; text quality and usefulness require human review.
+- Link evidence now says anchor links with href were detected.
+- Link assessment now explicitly says destination status codes, redirects, crawlability and anchor-text quality were not tested.
+
+### Scope decision
+PASS remains a valid status where the defined check condition is met. We are not changing the four status categories or their underlying meaning; we are making the condition being passed more explicit.
+
+### Verification still required
+- [ ] Open the latest development preview and confirm the legend reads “PASS · check met”.
+- [ ] Run the Standots URL again and confirm the revised language, viewport, charset, canonical, image-alt and link explanations display correctly.
+- [ ] Confirm the branded PDF contains the same revised wording.
+- [ ] Re-run the Phase 7 regression page after these copy changes (logic was not intended to change).
+- [ ] Check Chrome and Edge visual output for text wrapping and report pagination.
+
+These copy changes are committed on the development branch only. No `main` or production changes.
