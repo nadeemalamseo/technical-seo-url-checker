@@ -11,15 +11,16 @@
     const description=document.createElement("p");description.className="evidence-description";description.textContent="These are observable browser response details, not a complete SEO audit.";
     const list=document.createElement("dl");list.className="evidence-grid";
     addEvidenceRow(list,"HTTP response",result.status+(result.statusText?" "+result.statusText:""));
-    addEvidenceRow(list,"Requested URL",result.requestedUrl);addEvidenceRow(list,"Final URL",result.finalUrl);
-    addEvidenceRow(list,"Redirect observed",result.redirected?"Yes — the browser followed one or more redirects; intermediate hops are not exposed":"No redirect reported by the browser");
+    addEvidenceRow(list,"Requested URL",result.requestedUrl);addEvidenceRow(list,"Response URL",result.finalUrl);
+    addEvidenceRow(list,"Redirect observed",result.redirected?"Yes — a redirect response was exposed; the tool does not follow redirects":"No redirect response reported");
+    addEvidenceRow(list,"Redirect Location",result.redirectLocation||"Not exposed by the browser");
     addEvidenceRow(list,"Content type",result.contentType);
     addEvidenceRow(list,"Content-Length header",result.contentLengthHeader?result.contentLengthHeader+" bytes (if supplied and readable)":"Not supplied or not readable");
     addEvidenceRow(list,"HTML bytes read",result.isHtml?result.bytesRead+(result.htmlTruncated?" (capped at 2 MiB)":""):"Not read — response was not HTML");
     addEvidenceRow(list,"HTML response",result.isHtml?(result.htmlTruncated?"HTML received; inspection was size-limited":"HTML received"):"Not identified as HTML");
     liveEvidence.append(heading,description,list);
     if(result.note){const note=document.createElement("p");note.className="evidence-note";note.textContent=result.note;liveEvidence.append(note);}
-    const limitation=document.createElement("p");limitation.className="evidence-note";limitation.textContent="Limitations: the browser does not expose the complete redirect chain, all response headers, Google's selected canonical or Google's rendered/indexing decision.";liveEvidence.append(limitation);
+    const limitation=document.createElement("p");limitation.className="evidence-note";limitation.textContent="Limitations: redirects are not followed; the browser may hide cross-origin redirect destinations and response headers. This does not reveal search-engine selected canonicals or rendered/indexing decisions.";liveEvidence.append(limitation);
   }
   function revealHtmlFallback(message,kind="warning"){
     showStatus(urlStatus,message,kind);htmlPanel.classList.add("fallback-highlight");
