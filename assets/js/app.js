@@ -42,7 +42,7 @@
   function renderHtmlReport(report){
     htmlResults.replaceChildren();htmlResults.hidden=false;
     const heading=document.createElement("h3");heading.className="evidence-title";heading.textContent="HTML inspection findings";
-    const intro=document.createElement("p");intro.className="evidence-description";intro.textContent=report.title+" · "+report.sourceBytes.toLocaleString()+" source bytes · Parsed locally in this browser.";
+    const intro=document.createElement("p");intro.className="evidence-description";intro.textContent=report.title+" · "+report.sourceBytes.toLocaleString()+" source bytes · "+(report.sourceLabel||"Supplied HTML source")+" · Parsed locally in this browser.";
     const list=document.createElement("div");list.className="finding-list";
     report.findings.forEach(item=>{
       const card=document.createElement("article");card.className="finding-card";
@@ -93,6 +93,15 @@
       if(activeRequest!==requestController)return;
       if(!result.ok){if(result.fallback)revealHtmlFallback(result.message,"warning");else showStatus(urlStatus,result.message,"warning");return;}
       renderLiveEvidence(result);
+      if(result.isHtml&&result.html&&!result.htmlTruncated){
+        try{
+          const localReport=window.MarketLatchHtmlInspector.inspect(result.html,validation.url);
+          localReport.sourceLabel="Readable live response HTML";
+          renderHtmlReport(localReport);
+        }catch(_){
+          showStatus(urlStatus,"The live response was received, but its HTML could not be parsed for local inspection. You can paste or upload the source below.","warning");
+        }
+      }
       const isRedirect=result.status>=300&&result.status<400;
       const message=isRedirect?"The browser exposed an HTTP redirect response (HTTP "+result.status+"). The tool stopped at the redirect instead of following it; the destination may not be visible to browser JavaScript.":result.responseOk?"The browser received a readable HTTP response. Response details are shown below. Run HTML Inspection separately for source-level findings.":"The browser received a readable HTTP error response (HTTP "+result.status+"). This is server response evidence, not by itself a complete SEO diagnosis.";
       showStatus(urlStatus,message,result.responseOk?"info":"warning");
