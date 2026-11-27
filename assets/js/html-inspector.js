@@ -40,7 +40,8 @@
       throw new Error("The supplied text does not look like an HTML document. Check that you copied the page source, not visible page text.");
     }
 
-    const safeSource = neutralizeRemoteResources(source);\n    const doc = new DOMParser().parseFromString(safeSource, "text/html");
+    const safeSource = neutralizeRemoteResources(source);
+    const doc = new DOMParser().parseFromString(safeSource, "text/html");
     const findings = [];
     const title = (doc.querySelector("title")?.textContent || "").trim();
     findings.push(finding("title", "Page title", !title ? "ISSUE" : title.length > 60 ? "REVIEW" : "PASS",
