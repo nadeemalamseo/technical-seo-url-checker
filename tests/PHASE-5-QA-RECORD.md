@@ -49,11 +49,12 @@ Production: `main` was not modified or deployed.
 ## Not yet verified in a real browser
 
 These require an actual browser session and must not be represented as passed:
-- [ ] Paste HTML end-to-end in the rendered interface.
+- [x] User pasted the 972-byte demo HTML into the rendered interface; all 13 checks ran and the results matched the expected findings.
 - [x] Upload an HTML file end-to-end in the user's browser; a 972-byte file was parsed and generated a TXT report.
 - [x] Re-tested the empty-H1 fixture after the H1 validation fix; screenshot confirms ISSUE classification.
-- [x] Downloaded TXT report was opened and shared; its 13 findings matched the uploaded fixture apart from the empty-H1 classification bug.
-- [ ] Re-download after the H1 fix and verify the exported TXT report matches the corrected on-screen finding.
+- [x] TXT report from the initial file-upload test was opened and shared; it exposed the empty-H1 bug.
+- [x] User supplied a new TXT report after the H1 fix; it confirms the corrected empty-H1 ISSUE and all 13 findings.
+- [x] Re-downloaded TXT report after the H1 fix; report confirms the corrected empty-H1 finding.
 - [x] User supplied an iPhone screenshot; mobile layout issue confirmed: explanatory limitation cards remained in two narrow columns and caused excessive text wrapping. CSS updated to stack these cards in one column on phone widths.
 - [x] User retested the updated iPhone preview and confirmed the mobile layout is good.
 - [ ] Verify keyboard navigation and screen-reader announcements.
@@ -63,7 +64,7 @@ These require an actual browser session and must not be represented as passed:
 ## Current QA conclusion
 
 **Code-level QA: passed for the checks listed above.**  
-**Real-browser QA: in progress.** File upload and TXT report generation are confirmed; empty-H1 regression fix awaits user retest. Paste, accessibility, live-site cases and second-browser checks remain pending. Mobile layout and corrected empty-H1 on-screen result were confirmed by the user.  
+**Real-browser QA: in progress.** File upload, HTML paste, corrected empty-H1 classification, TXT report export and mobile layout are confirmed by the user. Accessibility, real live-request cases and second-browser checks remain pending. Mobile layout and corrected empty-H1 on-screen result were confirmed by the user.  
 **CI: no status checks were returned for the inspected development commits; CI is not claimed as passed.**
 
 No merge, publication or deployment was performed. The `main` branch remains the production source.
