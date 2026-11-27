@@ -10,7 +10,7 @@
     const octets = parts.map(Number);
     if (octets.some((part) => part < 0 || part > 255)) return false;
     const [a, b] = octets;
-    return a === 0 || a === 10 || a === 127 ||
+    return a === 0 || a === 10 || a === 127 || a >= 224 ||
       (a === 169 && b === 254) ||
       (a === 172 && b >= 16 && b <= 31) ||
       (a === 192 && b === 168) ||
@@ -184,7 +184,8 @@
         limitations: [
           "Redirects are not followed. The browser may expose a redirect status and Location header for same-origin responses; cross-origin redirect destinations are generally hidden.",
           "Response headers are limited to headers the remote server makes readable through CORS.",
-          "This request does not establish Google's indexing decision or rendered view."
+          "This request does not establish search engine indexing decisions or rendered views.",
+          "Obvious local/private IP literals are rejected. Browser JavaScript cannot reliably pre-check every DNS hostname or redirect destination for private-network resolution; this tool is not intended for internal network scanning."
         ]
       };
 
