@@ -155,7 +155,12 @@ input::placeholder, textarea::placeholder { color: #7a8b9b; opacity: 1; }
   .step-label { display: inline-block; margin-top: 10px; }
   .url-row { grid-template-columns: 1fr; }
   .url-row input, .url-row .btn-primary, .url-row .btn-secondary { grid-column: auto; width: 100%; }
-  .placeholder-grid, .limits { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .placeholder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  /* Stack explanatory limitation cards on phones to prevent narrow, awkward text columns. */
+  .limits { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .limit-card { padding: 15px; }
+  .limit-card h3 { font-size: 1.02rem; line-height: 1.35; }
+  .limit-card p { font-size: .95rem; line-height: 1.6; }
   .metric { padding: 12px; }
   .metric strong { font-size: 1.2rem; }
   .file-row { align-items: flex-start; flex-direction: column; }
