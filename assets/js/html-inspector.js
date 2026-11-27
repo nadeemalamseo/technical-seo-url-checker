@@ -10,9 +10,9 @@
 
   function neutralizeRemoteResources(source) {
     let safe = source
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, "")
+      .replace(/<style\b[^>]*>[\s\S]*?(?:<\/style\s*>|$)/gi, "")
       .replace(/<(iframe|frame|object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
-      .replace(/<(iframe|frame|object|embed)\b[^>]*\/?\s*>/gi, "")
+      .replace(/<(iframe|frame|object|embed|applet|portal)\b[^>]*\/?\s*>/gi, "")
       .replace(/<base\b[^>]*\/?\s*>/gi, "")
       .replace(/<meta\b(?=[^>]*http-equiv\s*=\s*["']?refresh)[^>]*\/?\s*>/gi, "");
     safe = safe.replace(/<([a-z][\w:-]*)\b[^>]*>/gi, (tag) => {
@@ -24,7 +24,7 @@
         return href === undefined ? '<link rel="canonical">' : '<link rel="canonical" href="' + href.replace(/"/g, "&quot;") + '">';
       }
       return tag
-        .replace(/\s(?:src|srcset|poster|srcdoc|data|background|manifest|ping|action|formaction)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+        .replace(/\s(?:src|srcset|poster|srcdoc|data|background|manifest|ping|action|formaction|codebase|archive)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
         .replace(/\sstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
         .replace(name === "image" || name === "use" || name === "feimage" ? /\s(?:href|xlink:href)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi : /$a/, "");
     });
