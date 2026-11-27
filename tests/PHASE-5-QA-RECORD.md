@@ -188,3 +188,19 @@ Browser: Google Chrome (user-supplied screenshot)
 **Phase 7 P1 regression result: PASS — 9/9 in the user's Chrome browser.** This verifies the dedicated regression suite. It does not independently establish screen-reader accessibility or every browser's behavior.
 
 No merge, deployment, cPanel upload, WordPress change, sitemap change, or `main` branch modification was performed.
+
+
+### Phase 7 — PASS wording and link-check scope refinement
+
+Date: 2026-11-28
+
+- [x] Status legend changed from `PASS · verified` to `PASS · check met`.
+- [x] Language, viewport, charset, canonical and image-alt explanations clarify what presence-only PASS means and what is not validated.
+- [x] Link evidence says links were detected, not validated.
+- [x] Link assessment explicitly states that destination status codes, redirects, crawlability and anchor-text quality are not tested.
+- [ ] User visual QA of latest Chrome preview.
+- [ ] User visual QA of revised branded PDF.
+- [ ] Re-run 9/9 regression suite against latest preview after copy changes.
+- [ ] Confirm report pagination and text wrapping in Chrome and Edge.
+
+Copy changes are committed to the development branch only. No `main` or production change.
