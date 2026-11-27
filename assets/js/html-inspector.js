@@ -115,7 +115,7 @@
 
     const robots = Array.from(doc.querySelectorAll('meta[name="robots" i], meta[name="googlebot" i]'))
       .map(n => ({ name: n.getAttribute("name"), content: (n.getAttribute("content") || "").trim() }));
-    const hasNoindexDirective = robots.some(x => /(?:^|[,\\s])(?:noindex|none)(?:$|[,\\s])/i.test(x.content));
+    const hasNoindexDirective = robots.some(x => /(?:^|[,\s])(?:noindex|none)(?:$|[,\s])/i.test(x.content));
     findings.push(finding("robots-meta", "Meta robots directives", hasNoindexDirective ? "ISSUE" : robots.length ? "PASS" : "REVIEW",
       robots.length ? robots.map(x => x.name + ": " + x.content).join(" | ") : "No robots/googlebot meta directive found",
       hasNoindexDirective ? "A noindex or none directive appears in the supplied HTML. The none value means noindex and nofollow. Confirm that this is intentional." : robots.length ? "Robots meta directives are present without a detected noindex or none token. HTTP X-Robots-Tag headers are not visible in supplied HTML." : "No robots meta directive was found. This does not establish the server's robots headers or robots.txt rules."));
