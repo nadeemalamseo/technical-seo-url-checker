@@ -58,13 +58,15 @@ These require an actual browser session and must not be represented as passed:
 - [x] User supplied an iPhone screenshot; mobile layout issue confirmed: explanatory limitation cards remained in two narrow columns and caused excessive text wrapping. CSS updated to stack these cards in one column on phone widths.
 - [x] User retested the updated iPhone preview and confirmed the mobile layout is good.
 - [ ] Verify keyboard navigation and screen-reader announcements.
-- [ ] Test live requests against real CORS-enabled, CORS-blocked, redirecting, non-HTML and error-response sites.
+- [x] User tested `https://example.com/`; browser access restriction was reported without being labelled an SEO failure, and the page automatically scrolled to the HTML Inspection panel.
+- [ ] Confirm keyboard focus lands on the HTML Inspection panel after automatic scrolling.
+- [ ] Test live requests against real CORS-enabled, redirecting, non-HTML and HTTP error-response sites.
 - [ ] Confirm behavior across at least two browser engines.
 
 ## Current QA conclusion
 
 **Code-level QA: passed for the checks listed above.**  
-**Real-browser QA: in progress.** File upload, HTML paste, corrected empty-H1 classification, TXT report export and mobile layout are confirmed by the user. Accessibility, real live-request cases and second-browser checks remain pending. Mobile layout and corrected empty-H1 on-screen result were confirmed by the user.  
+**Real-browser QA: in progress.** File upload, HTML paste, corrected empty-H1 classification, TXT report export and mobile layout are confirmed by the user. Automatic fallback scrolling is confirmed for a browser-blocked URL. Keyboard focus, CORS-readable live requests, redirect/non-HTML/HTTP error cases, broader accessibility and second-browser checks remain pending. Mobile layout and corrected empty-H1 on-screen result were confirmed by the user.  
 **CI: no status checks were returned for the inspected development commits; CI is not claimed as passed.**
 
 No merge, publication or deployment was performed. The `main` branch remains the production source.
