@@ -1,25 +1,143 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Technical SEO URL Checker | MarketLatch</title><meta name="description" content="A lightweight Python technical SEO URL checker for HTTP status, redirect chains, canonical tags, meta robots, X-Robots-Tag, and page metadata."><meta name="theme-color" content="#0b1f3a"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="MarketLatch"><meta property="og:title" content="Technical SEO URL Checker | MarketLatch"><meta property="og:description" content="Inspect URL-level HTTP and HTML signals with a lightweight Python CLI."><meta property="og:url" content="https://nadeemalamseo.github.io/technical-seo-url-checker/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Technical SEO URL Checker | MarketLatch"><meta name="twitter:description" content="Inspect URL-level HTTP and HTML signals with a lightweight Python CLI."><link rel="canonical" href="https://nadeemalamseo.github.io/technical-seo-url-checker/"><style>
-:root{--navy:#0b1f3a;--navy2:#12345a;--green:#18c37e;--cyan:#4fd8ff;--ink:#102b49;--muted:#61758b;--bg:#f4f8fb;--card:#fff;--line:#dbe6ef;--shadow:0 16px 45px rgba(15,39,71,.08)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
-.topbar{position:sticky;top:0;z-index:20;background:rgba(11,31,58,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.1)}.nav{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:800;color:#fff;text-decoration:none;letter-spacing:.02em}.brand b{color:var(--green)}.navlinks{display:flex;gap:22px}.navlinks a{color:#dcebf6;text-decoration:none;font-size:.92rem}.navlinks a:hover{color:var(--cyan)}
-.hero{background:radial-gradient(circle at 80% 20%,rgba(79,216,255,.2),transparent 32%),linear-gradient(135deg,var(--navy),var(--navy2) 65%,#06445d);color:#fff;padding:92px 0 78px;overflow:hidden}.eyebrow{color:var(--cyan);font-size:.78rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:clamp(2.5rem,6vw,5rem);line-height:1.02;max-width:900px;margin:16px 0 22px;letter-spacing:-.04em}.hero p{font-size:clamp(1rem,2vw,1.22rem);max-width:790px;color:#dce9f4}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:800}.primary{background:var(--green);color:#06271a}.secondary{border:1px solid #5c91ae;color:#fff;background:rgba(255,255,255,.04)}.secondary:hover{border-color:var(--cyan)}
-main{padding:70px 0}.section{margin:0 0 74px}.section-head>span{font-size:.75rem;color:#1888b4;font-weight:900;letter-spacing:.14em}.section-head h2{font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.15;margin:8px 0 28px;color:var(--navy)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.card,.step,.callout,.code-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.card{padding:24px}.icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#e9fbf4;color:#08734a;font-weight:900;margin-bottom:16px}.card h3,.step h3{margin:0 0 8px;color:var(--navy);font-size:1.05rem}.card p,.step p{margin:0;color:var(--muted)}
-.workflow{padding:22px 24px;border-radius:16px;background:linear-gradient(90deg,#e9fbf4,#eaf8fc);border:1px solid #cce9e0;color:var(--navy);font-weight:800;overflow:auto;white-space:nowrap}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.step{padding:22px;display:flex;gap:14px}.num{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font-weight:900}
-.code-card{padding:18px;background:#081b32;border-color:#173a5c}.cmd{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #20435f}.cmd:last-child{border-bottom:0}.cmd code{flex:1;color:#e7f7ff;white-space:pre-wrap;word-break:break-word;font:500 .9rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.cmd button{border:1px solid #3e6c87;background:#102d49;color:#dff7ff;border-radius:8px;padding:7px 10px;cursor:pointer}.cmd button:hover{border-color:var(--cyan)}
-.callout{padding:28px;border-left:5px solid var(--green)}.callout p{margin-bottom:0;color:var(--muted)}.resource-grid{display:flex;flex-wrap:wrap;gap:12px}.link{display:inline-flex;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#12618c;text-decoration:none;font-weight:700}.link:hover{border-color:var(--cyan);background:#f4fcff}
-.footer{padding:32px 0 46px;border-top:1px solid var(--line);color:var(--muted)}.footer a{color:#12618c;font-weight:700}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}@media(max-width:640px){.wrap{width:min(100% - 28px,1120px)}.nav{min-height:58px}.navlinks{display:none}.hero{padding:62px 0 55px}.hero h1{font-size:clamp(2.35rem,12vw,3.5rem)}.actions{flex-direction:column}.btn{width:100%}main{padding:48px 0}.section{margin-bottom:56px}.grid,.steps{grid-template-columns:1fr}.card,.step{padding:20px}.workflow{font-size:.82rem}.cmd{align-items:flex-start}.cmd button{flex:0 0 auto}}
-</style></head><body>
-<div class="topbar"><div class="wrap nav"><a class="brand" href="https://marketlatch.com/">Market<b>Latch</b></a><nav class="navlinks"><a href="#overview">Overview</a><a href="#quick">Get started</a><a href="#resources">Resources</a><a href="https://github.com/nadeemalamseo/technical-seo-url-checker">GitHub ↗</a></nav></div></div>
-<header class="hero" id="overview"><div class="wrap"><div class="eyebrow">MarketLatch · URL Diagnostics</div><h1>Technical SEO URL Checker</h1><p>Inspect URL-level HTTP and HTML signals including status, redirects, canonical tags, robots directives, metadata, and basic indexability signals.</p><div class="actions"><a class="btn primary" href="https://github.com/nadeemalamseo/technical-seo-url-checker">View repository</a><a class="btn secondary" href="https://github.com/nadeemalamseo/technical-seo-url-checker/archive/refs/heads/main.zip">Download ZIP</a></div></div></header>
-<main><div class="wrap">
-<section class="section"><div class="section-head"><span>CAPABILITIES</span><h2>Built for focused, practical work.</h2></div><div class="grid"><article class="card"><span class="icon">H</span><h3>HTTP evidence</h3><p>Inspect status, final URL, redirect count, content type, and request behavior.</p></article><article class="card"><span class="icon">H</span><h3>HTML signals</h3><p>Read title, meta description, meta robots, X-Robots-Tag, and canonical elements.</p></article><article class="card"><span class="icon">C</span><h3>Canonical comparison</h3><p>Compare canonical implementation with the final URL and surface observable inconsistencies.</p></article><article class="card"><span class="icon">M</span><h3>Machine-readable output</h3><p>Use JSON output for audits, scripts, or downstream workflows.</p></article></div></section>
-<section class="section"><div class="section-head"><span>WORKFLOW</span><h2>From input to useful evidence.</h2></div><div class="workflow">URL → HTTP RESPONSE → REDIRECTS → HTML SIGNALS → CANONICAL → ROBOTS → STRUCTURED EVIDENCE</div></section>
-<section class="section"><div class="section-head"><span>SETUP GUIDE</span><h2>Clear steps, no guesswork.</h2></div><div class="steps"><article class="step"><div class="num">1</div><div><h3>1. Download</h3><p>Download the source ZIP or clone the repository.</p></div></article><article class="step"><div class="num">2</div><div><h3>2. Install</h3><p>Use Python 3.10+ and install the requirements with pip.</p></div></article><article class="step"><div class="num">3</div><div><h3>3. Check a URL</h3><p>Run the CLI against one or more authorized URLs.</p></div></article><article class="step"><div class="num">4</div><div><h3>4. Interpret evidence</h3><p>Use the output as diagnostic evidence; it does not prove indexing or search-engine-selected canonicals.</p></div></article></div></section><section id="quick" class="section"><div class="section-head"><span>QUICK START</span><h2>Run it in minutes.</h2></div><div class="code-card"><div class="cmd"><code>python -m pip install -r requirements.txt</code><button onclick="navigator.clipboard.writeText('python -m pip install -r requirements.txt')">Copy</button></div><div class="cmd"><code>python seo_url_checker.py https://example.com/</code><button onclick="navigator.clipboard.writeText('python seo_url_checker.py https://example.com/')">Copy</button></div><div class="cmd"><code>python seo_url_checker.py https://example.com/ --json</code><button onclick="navigator.clipboard.writeText('python seo_url_checker.py https://example.com/ --json')">Copy</button></div><div class="cmd"><code>python seo_url_checker.py https://example.com/ --timeout 15</code><button onclick="navigator.clipboard.writeText('python seo_url_checker.py https://example.com/ --timeout 15')">Copy</button></div></div></section>
-<section id="resources" class="section"><div class="section-head"><span>RESOURCES</span><h2>Source, documentation & downloads.</h2></div><div class="resource-grid"><a class="link" href="https://github.com/nadeemalamseo/technical-seo-url-checker/archive/refs/heads/main.zip">Download source ZIP ↗</a><a class="link" href="https://github.com/nadeemalamseo/technical-seo-url-checker/blob/main/docs/methodology.md">Methodology ↗</a><a class="link" href="https://github.com/nadeemalamseo/technical-seo-url-checker">Repository ↗</a><a class="link" href="https://github.com/nadeemalamseo/technical-seo-audit-checklist">MarketLatch Technical SEO ↗</a></div><section class="section"><div class="section-head"><span>RELEASE</span><h2>Current source snapshot.</h2></div><div class="resource-grid"><a class="link" href="https://github.com/nadeemalamseo/technical-seo-url-checker/archive/refs/heads/main.zip">Download latest source ZIP ↗</a><a class="link" href="https://github.com/nadeemalamseo/technical-seo-url-checker/releases/tag/v0.1.0">Earlier v0.1.0 release ↗</a></div></section>
-<section class="section"><div class="section-head"><span>SCOPE</span><h2>Know what the tool can—and cannot—tell you.</h2></div><div class="callout"><strong>This project reports implementation evidence within its defined scope.</strong><p>It does not guarantee rankings, indexing, traffic, search visibility, or search-engine decisions. Evaluate findings against the actual website, evidence, current authoritative documentation, and project context.</p></div></section>
-<section class="section"><div class="section-head"><span>RELATED TOOLS</span><h2>Explore related MarketLatch tools.</h2></div><div class="resource-grid"><a class="link" href="https://nadeemalamseo.github.io/http-status-redirect-checker/">HTTP Status & Redirect Checker ↗</a><a class="link" href="https://nadeemalamseo.github.io/canonical-url-checker/">Canonical URL Checker ↗</a><a class="link" href="https://nadeemalamseo.github.io/technical-seo-audit-checklist/">Technical SEO Audit Checklist ↗</a></div></section></div>
-</main><footer class="footer"><div class="wrap">Built by MarketLatch · <a href="https://github.com/nadeemalamseo/technical-seo-url-checker">GitHub repository</a> · <a href="https://marketlatch.com/">MarketLatch</a></div></footer>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Technical SEO URL Checker | MarketLatch</title>
+  <meta name="description" content="A browser-based technical SEO URL checker interface from MarketLatch. Inspect one URL when browser access allows, or use the HTML inspection fallback.">
+  <meta name="theme-color" content="#0b1f3a">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MarketLatch">
+  <meta property="og:title" content="Technical SEO URL Checker | MarketLatch">
+  <meta property="og:description" content="A browser-based interface for focused, single-URL technical SEO checks, with an HTML inspection fallback.">
+  <meta property="og:url" content="https://nadeemalamseo.github.io/technical-seo-url-checker/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Technical SEO URL Checker | MarketLatch">
+  <meta name="twitter:description" content="A browser-based interface for focused, single-URL technical SEO checks.">
+  <link rel="canonical" href="https://nadeemalamseo.github.io/technical-seo-url-checker/">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to tool</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://marketlatch.com/" aria-label="MarketLatch home">Market<span>Latch</span></a>
+      <span class="header-note">Free SEO tools · Tool 01</span>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="page-title">
+    <div class="container">
+      <div class="eyebrow">MarketLatch · Technical SEO</div>
+      <h1 id="page-title">Technical SEO URL Checker</h1>
+      <p>Review important URL-level technical SEO signals in one focused workflow. Start with a single page URL; if your browser cannot read the remote page, the HTML inspection route is available below.</p>
+      <div class="build-note">Application shell preview · Analysis engines are being built in stages</div>
+    </div>
+  </section>
+
+  <main id="main-content" class="container">
+    <section class="panel" aria-labelledby="live-heading">
+      <div class="panel-heading">
+        <div>
+          <h2 id="live-heading">1. Live URL Check</h2>
+          <p>Enter one HTTP or HTTPS page URL. The finished tool will inspect only the response information that your browser is permitted to read.</p>
+        </div>
+        <span class="step-label">Primary method</span>
+      </div>
+      <form id="url-form" novalidate>
+        <label class="field-label" for="target-url">Page URL</label>
+        <div class="url-row">
+          <input id="target-url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/page/" aria-describedby="url-help" required>
+          <button class="btn btn-primary" type="submit">Analyze URL</button>
+          <button class="btn btn-secondary" id="clear-url" type="button">Clear</button>
+        </div>
+        <p class="field-help" id="url-help">Single URL only. No bulk upload or multi-URL crawl in Version 1.</p>
+        <div class="status-message" id="url-status" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="panel fallback-panel" id="html-inspection" aria-labelledby="html-heading">
+      <div class="panel-heading">
+        <div>
+          <h2 id="html-heading">2. HTML Inspection</h2>
+          <p>Use this alternative when the browser cannot access the live page response.</p>
+        </div>
+        <span class="step-label">Fallback method</span>
+      </div>
+      <div class="fallback-intro">
+        <strong>Why is this option here?</strong>
+        Some websites block cross-origin browser access. That restriction does not mean the page has an SEO problem. In the finished tool, this panel will be surfaced automatically when a live check is blocked; you can then paste or select the page's HTML source.
+      </div>
+      <form id="html-form" novalidate>
+        <label class="field-label" for="html-source">Paste HTML source</label>
+        <textarea id="html-source" name="html" spellcheck="false" placeholder="Paste the page's HTML source here when HTML inspection is enabled." aria-describedby="html-help"></textarea>
+        <div class="file-row">
+          <div>
+            <input class="file-input" id="html-file" type="file" accept=".html,.htm,text/html">
+            <label class="file-label" for="html-file">Choose HTML file</label>
+          </div>
+          <span class="file-name" id="file-name">No file selected</span>
+        </div>
+        <p class="field-help" id="html-help">The completed version will parse supplied HTML locally in your browser without executing scripts or sending the source to a server.</p>
+        <div class="file-row">
+          <button class="btn btn-primary" type="submit">Analyze HTML</button>
+          <button class="btn btn-secondary" id="clear-html" type="button">Clear HTML</button>
+        </div>
+        <div class="status-message" id="html-status" role="status" aria-live="polite"></div>
+      </form>
+      <p class="privacy-note"><strong>Preview limitation:</strong> HTML analysis is not active in this build. The current interface does not read or upload selected files or pasted HTML.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="results-heading">
+      <div class="panel-heading">
+        <div>
+          <h2 id="results-heading">Analysis summary</h2>
+          <p>Results will appear here after the analysis engines are implemented and tested. No SEO score or ranking prediction is used.</p>
+        </div>
+        <span class="step-label">Results area</span>
+      </div>
+      <div class="placeholder-grid" aria-label="Finding count placeholders">
+        <div class="metric"><strong>—</strong><span>Passed</span></div>
+        <div class="metric"><strong>—</strong><span>Review</span></div>
+        <div class="metric"><strong>—</strong><span>Issues</span></div>
+        <div class="metric"><strong>—</strong><span>Not checked</span></div>
+      </div>
+      <div class="status-legend" aria-label="Finding status definitions">
+        <span class="status-chip pass">PASS · verified</span>
+        <span class="status-chip review">REVIEW · inspect</span>
+        <span class="status-chip issue">ISSUE · evidence found</span>
+        <span class="status-chip not-checked">NOT CHECKED · unavailable</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="limits-heading">
+      <div class="panel-heading">
+        <div>
+          <h2 id="limits-heading">What this tool can and cannot verify</h2>
+          <p>Findings will be limited to evidence the browser can actually access or the HTML source you provide.</p>
+        </div>
+      </div>
+      <div class="limits">
+        <article class="limit-card">
+          <h3>Browser access is restricted</h3>
+          <p>A website may load normally for a person but block another website's JavaScript from reading its response. The tool will not bypass that restriction with a proxy.</p>
+        </article>
+        <article class="limit-card">
+          <h3>HTML is not a full server response</h3>
+          <p>HTML inspection cannot establish HTTP status, response headers, redirect history, robots.txt availability or Google's rendered view.</p>
+        </article>
+      </div>
+      <p class="privacy-note">This tool does not guarantee Google indexing, rankings or search visibility. Unavailable checks must be labelled <strong>NOT CHECKED</strong>, not treated as SEO failures.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Built by <a href="https://marketlatch.com/">MarketLatch</a></span>
+      <span><a href="https://github.com/nadeemalamseo/technical-seo-url-checker">View source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>
