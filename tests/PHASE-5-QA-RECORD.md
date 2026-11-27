@@ -18,7 +18,8 @@ Production: `main` was not modified or deployed.
 
 ### Local HTML inspection engine
 - [x] Mocked DOMParser fixture returns the expected findings for a well-formed example.
-- [x] Missing title and H1 are classified as ISSUE.
+- [x] Missing title and a completely absent H1 element are classified as ISSUE in the code-level fixture.
+- [x] Follow-up real-browser upload exposed a regression: an existing but empty H1 was incorrectly classified as PASS. The H1 check was corrected to require non-empty text; user retest is pending.
 - [x] A meta robots `noindex` directive is classified as ISSUE.
 - [x] Missing image alt attributes are classified as ISSUE; an empty alt attribute is accepted as present.
 - [x] Heading-level jumps are classified as REVIEW, not as an automatic ranking penalty.
@@ -48,8 +49,10 @@ Production: `main` was not modified or deployed.
 
 These require an actual browser session and must not be represented as passed:
 - [ ] Paste HTML end-to-end in the rendered interface.
-- [ ] Upload an HTML file end-to-end, including browser-specific MIME behavior.
-- [ ] Confirm downloaded TXT file opens correctly and contains the expected report.
+- [x] Upload an HTML file end-to-end in the user's browser; a 972-byte file was parsed and generated a TXT report.
+- [ ] Re-test the empty-H1 fixture after the H1 validation fix.
+- [x] Downloaded TXT report was opened and shared; its 13 findings matched the uploaded fixture apart from the empty-H1 classification bug.
+- [ ] Re-download after the H1 fix and verify corrected classification/counts.
 - [ ] Verify mobile layout at real viewport sizes.
 - [ ] Verify keyboard navigation and screen-reader announcements.
 - [ ] Test live requests against real CORS-enabled, CORS-blocked, redirecting, non-HTML and error-response sites.
@@ -58,7 +61,7 @@ These require an actual browser session and must not be represented as passed:
 ## Current QA conclusion
 
 **Code-level QA: passed for the checks listed above.**  
-**Real-browser QA: pending.**  
+**Real-browser QA: in progress.** File upload and TXT report generation are confirmed; empty-H1 regression fix awaits user retest. Paste, mobile, accessibility, live-site cases and second-browser checks remain pending.  
 **CI: no status checks were returned for the inspected development commits; CI is not claimed as passed.**
 
 No merge, publication or deployment was performed. The `main` branch remains the production source.
