@@ -187,3 +187,26 @@ input::placeholder, textarea::placeholder { color: #7a8b9b; opacity: 1; }
 .evidence-note { margin: 13px 0 0; }
 .fallback-highlight { border-color: #55bad3; box-shadow: 0 0 0 4px rgba(79,216,255,.16), var(--shadow); }
 @media (max-width: 520px) { .evidence-grid { grid-template-columns: 1fr; } }
+
+
+/* Local HTML inspection report */
+.html-results { margin-top: 22px; padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: #fbfdfe; }
+.finding-list { display: grid; gap: 10px; margin-top: 15px; }
+.finding-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.finding-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.finding-top h4 { margin: 0; color: var(--navy); font-size: .98rem; }
+.finding-status { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; background: #edf1f4; color: #43576a; font-size: .7rem; font-weight: 850; letter-spacing: .04em; }
+.status-pass { background: #e8f8ef; color: #126b42; }
+.status-review { background: #fff5dd; color: #795610; }
+.status-issue { background: #fff0ef; color: #9a302b; }
+.status-not-checked { background: #edf1f4; color: #43576a; }
+.finding-evidence { margin: 9px 0 4px; color: var(--navy); font-size: .9rem; font-weight: 700; overflow-wrap: anywhere; }
+.finding-explanation { margin: 0; color: var(--muted); font-size: .88rem; }
+.limitations-title { margin: 20px 0 6px; color: var(--navy); font-size: .98rem; }
+.report-limitations { margin: 0; padding-left: 21px; color: var(--muted); font-size: .86rem; }
+.report-limitations li { margin: 5px 0; }
+.export-button { margin-top: 18px; }
+@media (max-width: 520px) {
+  .html-results { padding: 14px; }
+  .finding-top { align-items: flex-start; flex-direction: column; gap: 7px; }
+}
