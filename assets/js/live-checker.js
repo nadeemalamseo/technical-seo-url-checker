@@ -96,11 +96,6 @@
         }
         chunks.push(chunk);
         total += chunk.byteLength;
-        if (total >= maxBytes) {
-          truncated = true;
-          try { await reader.cancel("HTML size limit reached"); } catch (_) {}
-          break;
-        }
       }
     } finally {
       try { reader.releaseLock(); } catch (_) {}
