@@ -10,6 +10,7 @@
 
   function neutralizeRemoteResources(source) {
     let safe = source
+      .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi, "")
       .replace(/<(iframe|frame|object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
       .replace(/<(iframe|frame|object|embed)\b[^>]*\/?\s*>/gi, "")
       .replace(/<base\b[^>]*\/?\s*>/gi, "")
@@ -21,9 +22,9 @@
         if (!rel.split(/\s+/).some(value => value.toLowerCase() === "canonical")) return "";
       }
       return tag
-        .replace(/\s(?:src|srcset|poster|srcdoc|data)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+        .replace(/\s(?:src|srcset|poster|srcdoc|data|background)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
         .replace(/\sstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-        .replace(name === "image" || name === "use" ? /\s(?:href|xlink:href)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi : /$a/, "");
+        .replace(name === "image" || name === "use" || name === "feimage" ? /\s(?:href|xlink:href)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi : /$a/, "");
     });
     return safe;
   }
