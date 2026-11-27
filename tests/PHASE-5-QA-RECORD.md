@@ -63,11 +63,11 @@ These require an actual browser session and must not be represented as passed:
 - [x] User tested `https://httpbin.org/html`; browser received readable HTTP 200, `text/html; charset=utf-8`, 3,741 bytes, with no redirect reported.
 - [x] Screenshot and TXT report confirm readable live HTML was automatically passed to the local inspector and 13 source-level checks were generated.
 - [x] Corrected the status message that incorrectly said to run HTML Inspection separately when live HTML had already been inspected automatically.
-- [ ] Re-test the corrected live-response status wording in the preview.
+- [x] User screenshot confirms the corrected zero-byte HTML evidence wording on the HTTP 404 response.
 - [x] User tested `https://httpbin.org/redirect/1`; the browser returned an opaque redirect, and the checker stopped without following it or inventing a destination.
 - [x] User tested `https://httpbin.org/json`; browser received a readable HTTP response and the checker correctly identified that the response was not HTML, without running HTML-only checks.
 - [x] User tested `https://httpbin.org/status/404`; checker reported HTTP 404, no redirect, `text/html; charset=utf-8`, zero HTML bytes read, and no fabricated page-level findings. The result is treated as an HTTP response observation, not a site-wide SEO failure.
-- [ ] Review wording: the interface currently says “HTML received” despite reporting zero HTML bytes; clarify that the response was labelled HTML but no body bytes were read.
+- [x] Updated the live evidence wording for zero-byte HTML responses to “HTML response type detected; no HTML body bytes read.” User retested `https://httpbin.org/status/404` on the updated preview; screenshot confirms HTTP 404, zero HTML bytes, and the corrected wording.
 - [ ] Confirm behavior across at least two browser engines.
 
 ## Current QA conclusion
