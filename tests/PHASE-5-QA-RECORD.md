@@ -53,7 +53,7 @@ These require an actual browser session and must not be represented as passed:
 - [ ] Re-test the empty-H1 fixture after the H1 validation fix.
 - [x] Downloaded TXT report was opened and shared; its 13 findings matched the uploaded fixture apart from the empty-H1 classification bug.
 - [ ] Re-download after the H1 fix and verify corrected classification/counts.
-- [ ] Verify mobile layout at real viewport sizes.
+- [x] User supplied an iPhone screenshot; mobile layout issue confirmed: explanatory limitation cards remained in two narrow columns and caused excessive text wrapping. CSS updated to stack these cards in one column on phone widths; user retest pending.
 - [ ] Verify keyboard navigation and screen-reader announcements.
 - [ ] Test live requests against real CORS-enabled, CORS-blocked, redirecting, non-HTML and error-response sites.
 - [ ] Confirm behavior across at least two browser engines.
