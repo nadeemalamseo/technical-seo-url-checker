@@ -73,12 +73,12 @@
     const lang = (doc.documentElement.getAttribute("lang") || "").trim();
     findings.push(finding("language", "HTML language", lang ? "PASS" : "REVIEW",
       lang || "The html element has no lang attribute",
-      lang ? "A language value is declared. Confirm it matches the primary language of the page." : "Consider declaring the document language on the html element for accessibility and language identification."));
+      lang ? "A non-empty lang attribute is present. This check does not validate the language code or confirm it matches the page content." : "Consider declaring the document language on the html element for accessibility and language identification."));
 
     const viewport = doc.querySelector('meta[name="viewport" i]')?.getAttribute("content") || "";
     findings.push(finding("viewport", "Viewport meta", viewport.trim() ? "PASS" : "REVIEW",
       viewport.trim() || "No viewport meta element found",
-      viewport.trim() ? "A viewport declaration is present in the supplied source." : "A viewport declaration is commonly needed for responsive mobile rendering."));
+      viewport.trim() ? "A non-empty viewport meta declaration is present. This check does not validate its settings or test the page's responsive layout." : "A viewport declaration is commonly needed for responsive mobile rendering."));
 
     const charsetMeta = doc.querySelector("meta[charset]");
     const httpEquiv = doc.querySelector('meta[http-equiv="content-type" i]');
@@ -86,7 +86,7 @@
     const charset = charsetMeta?.getAttribute("charset") || (httpCharset ? httpCharset[1] : "");
     findings.push(finding("charset", "Character encoding", charset ? "PASS" : "REVIEW",
       charset || "No charset declaration found in the HTML",
-      charset ? "A character encoding declaration is present." : "Consider declaring UTF-8 near the start of the document head. The actual HTTP response encoding cannot be confirmed from this source."));
+      charset ? "A character encoding declaration is present in the HTML source. The actual response encoding and declaration correctness are not verified." : "Consider declaring UTF-8 near the start of the document head. The actual HTTP response encoding cannot be confirmed from this source."));
 
     const canonicalNodes = Array.from(doc.querySelectorAll('link[rel~="canonical" i]'));
     const canonicalValues = canonicalNodes.map(n => n.getAttribute("href") || "").filter(Boolean);
@@ -99,7 +99,7 @@
         ? "No canonical link was found in the supplied HTML. Confirm whether one is intended for this page."
         : canonicalNodes.length > 1
           ? "More than one canonical link was found. Review for conflicting declarations."
-          : "One canonical link was found. This tool cannot determine whether search engines accept or select it."
+          : "One canonical link declaration with an href was found. URL syntax is checked when a page URL is available; this tool cannot determine whether search engines accept or select it."
     );
     if (canonicalValues.length && baseUrl) {
       try {
@@ -124,7 +124,7 @@
     const missingAlt = images.filter(img => !img.hasAttribute("alt"));
     findings.push(finding("image-alt", "Image alt attributes", images.length === 0 ? "NOT CHECKED" : missingAlt.length ? "ISSUE" : "PASS",
       images.length === 0 ? "No img elements found" : images.length + " image elements; " + missingAlt.length + " missing alt attribute(s)",
-      images.length === 0 ? "No img elements were found in this source, so image alt coverage was not checked." : missingAlt.length ? "Some images have no alt attribute. Add meaningful alternatives where the image conveys information; use empty alt for decorative images." : "Every img element has an alt attribute. The quality and accuracy of alt text still require human review."));
+      images.length === 0 ? "No img elements were found in this source, so image alt coverage was not checked." : missingAlt.length ? "Some images have no alt attribute. Add meaningful alternatives where the image conveys information; use empty alt for decorative images." : "Every img element has an alt attribute. This confirms attribute presence only; the quality, usefulness and accuracy of alt text still require human review."));
 
     const headingNodes = Array.from(doc.querySelectorAll("h1,h2,h3,h4,h5,h6"));
     const headingCounts = { H1: 0, H2: 0, H3: 0, H4: 0, H5: 0, H6: 0 };
@@ -157,8 +157,8 @@
       }
     }
     findings.push(finding("links", "Links in supplied HTML", links.length ? "PASS" : "REVIEW",
-      links.length ? links.length + " anchor links with href" + (baseUrl ? "; " + internal + " same-origin, " + external + " external, " + unclassified + " unclassified" : "") : "No anchor links with href found",
-      links.length ? (baseUrl ? "Counts are based on the supplied page URL and href values. Link destinations have not been requested or tested." : "Anchor links were found. Provide a page URL to classify same-origin and external links.") : "No anchor links with href were found in the supplied source."));
+      links.length ? links.length + " anchor links with href detected" + (baseUrl ? "; " + internal + " same-origin, " + external + " external, " + unclassified + " unclassified" : "") : "No anchor links with href found",
+      links.length ? (baseUrl ? "This check confirms anchor elements with href values and classifies their URL origins. Link destinations, status codes, redirects, crawlability and anchor-text quality have not been tested." : "Anchor elements with href values were found. Provide a page URL to classify same-origin and external links. Link destinations and quality have not been tested.") : "No anchor links with href were found in the supplied source."));
 
     const ogTitle = doc.querySelector('meta[property="og:title" i]')?.getAttribute("content")?.trim() || "";
     const ogDescription = doc.querySelector('meta[property="og:description" i]')?.getAttribute("content")?.trim() || "";
