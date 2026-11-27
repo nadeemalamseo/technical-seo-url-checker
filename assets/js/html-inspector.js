@@ -146,6 +146,7 @@
 
     return {
       sourceBytes: bytes,
+      pageUrl: baseUrl || "Not supplied",
       title: title || "Untitled document",
       findings,
       limitations: [
