@@ -8,6 +8,26 @@
     return { id, label, status, evidence, explanation };
   }
 
+  function neutralizeRemoteResources(source) {
+    let safe = source
+      .replace(/<(iframe|frame|object|embed)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "")
+      .replace(/<(iframe|frame|object|embed)\\b[^>]*\\/?\\s*>/gi, "")
+      .replace(/<base\\b[^>]*\\/?\\s*>/gi, "")
+      .replace(/<meta\\b(?=[^>]*http-equiv\\s*=\\s*["']?refresh)[^>]*\\/?\\s*>/gi, "");
+    safe = safe.replace(/<([a-z][\\w:-]*)\\b[^>]*>/gi, (tag) => {
+      const name = (tag.match(/^<([a-z][\\w:-]*)/i) || [,""])[1].toLowerCase();
+      if (name === "link") {
+        const rel = (tag.match(/\\brel\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i) || []).slice(1).find(Boolean) || "";
+        if (!rel.split(/\\s+/).some(value => value.toLowerCase() === "canonical")) return "";
+      }
+      return tag
+        .replace(/\\s(?:src|srcset|poster|srcdoc|data)\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
+        .replace(/\\sstyle\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
+        .replace(name === "image" || name === "use" ? /\\s(?:href|xlink:href)\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)/gi : /$a/, "");
+    });
+    return safe;
+  }
+
   function inspect(source, baseUrl) {
     if (typeof source !== "string" || !source.trim()) {
       throw new Error("The supplied HTML is empty. Paste or select a non-empty HTML document.");
@@ -20,7 +40,7 @@
       throw new Error("The supplied text does not look like an HTML document. Check that you copied the page source, not visible page text.");
     }
 
-    const doc = new DOMParser().parseFromString(source, "text/html");
+    const safeSource = neutralizeRemoteResources(source);\n    const doc = new DOMParser().parseFromString(safeSource, "text/html");
     const findings = [];
     const title = (doc.querySelector("title")?.textContent || "").trim();
     findings.push(finding("title", "Page title", !title ? "ISSUE" : title.length > 60 ? "REVIEW" : "PASS",
@@ -127,7 +147,7 @@
       findings,
       limitations: [
         "This report describes only the HTML source supplied by the user; it may differ from the live server response or browser-rendered DOM.",
-        "No supplied HTML is uploaded or transmitted. Scripts and embedded resources are not executed or fetched.",
+        "No supplied HTML is uploaded or transmitted. Script execution is disabled and common remote-resource references are neutralized before parsing.",
         "HTTP status, response headers, redirects, robots.txt, JavaScript-rendered content, Google-selected canonical and indexing status are not verified.",
         "Character-count guidance is heuristic, not a fixed Google limit. No ranking score or prediction is generated.",
         "JSON-LD syntax parsing is not full Schema.org or Google structured-data validation."
