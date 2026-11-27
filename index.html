@@ -34,7 +34,7 @@
       <div class="eyebrow">MarketLatch · Technical SEO</div>
       <h1 id="page-title">Technical SEO URL Checker</h1>
       <p>Review important URL-level technical SEO signals in one focused workflow. Start with a single page URL; if your browser cannot read the remote page, the HTML inspection route is available below.</p>
-      <div class="build-note">Application shell preview · Analysis engines are being built in stages</div>
+      <div class="build-note">Browser live requests · HTML analysis is the next stage</div>
     </div>
   </section>
 
@@ -43,7 +43,7 @@
       <div class="panel-heading">
         <div>
           <h2 id="live-heading">1. Live URL Check</h2>
-          <p>Enter one HTTP or HTTPS page URL. The tool requests the page directly from your browser and reports only response information that the remote server permits the browser to read.</p>
+          <p>Enter one HTTP or HTTPS page URL. The tool requests the page directly from your browser, does not follow redirects, and reports only response information that the remote server permits the browser to read.</p>
         </div>
         <span class="step-label">Primary method</span>
       </div>
@@ -125,7 +125,7 @@
       <div class="limits">
         <article class="limit-card">
           <h3>Browser access is restricted</h3>
-          <p>A website may load normally for a person but block another website's JavaScript from reading its response. The tool will not bypass that restriction with a proxy. Browser failures are reported as access limitations, not SEO issues.</p>
+          <p>A website may load normally for a person but block another website's JavaScript from reading its response. The tool will not bypass that restriction with a proxy. Browser failures are reported as access limitations, not SEO issues. Redirects are not followed, and some redirect destinations are hidden by browser security.</p>
         </article>
         <article class="limit-card">
           <h3>HTML is not a full server response</h3>
