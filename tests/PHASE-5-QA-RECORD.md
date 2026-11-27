@@ -57,7 +57,8 @@ These require an actual browser session and must not be represented as passed:
 - [x] Re-downloaded TXT report after the H1 fix; report confirms the corrected empty-H1 finding.
 - [x] User supplied an iPhone screenshot; mobile layout issue confirmed: explanatory limitation cards remained in two narrow columns and caused excessive text wrapping. CSS updated to stack these cards in one column on phone widths.
 - [x] User retested the updated iPhone preview and confirmed the mobile layout is good.
-- [ ] Verify keyboard navigation and screen-reader announcements.
+- [x] User confirmed keyboard Tab navigation reaches the URL field, Analyze URL, Clear, HTML source field, file chooser and HTML buttons in a logical order, with visible focus indicators.
+- [ ] Verify screen-reader announcements.
 - [x] User tested `https://example.com/`; browser access restriction was reported without being labelled an SEO failure, and the page automatically scrolled to the HTML Inspection panel.
 - [ ] Confirm keyboard focus lands on the HTML Inspection panel after automatic scrolling.
 - [x] User tested `https://httpbin.org/html`; browser received readable HTTP 200, `text/html; charset=utf-8`, 3,741 bytes, with no redirect reported.
