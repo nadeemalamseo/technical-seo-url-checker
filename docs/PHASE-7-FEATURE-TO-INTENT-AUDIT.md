@@ -147,21 +147,33 @@ The new tool page should own a focused single-page HTML inspection intent rather
 
 | Priority | Finding | Why it matters |
 |---|---|---|
-| P1 | 13-versus-14 conditional finding count | Breaks the stated check count and can confuse reports. |
-| P1 | Missing `none` token in robots detection | May miss an important noindex directive. |
+| P1 | 13-versus-14 conditional finding count | **Implemented:** canonical syntax is now folded into the existing canonical finding. |
+| P1 | Missing `none` token in robots detection | **Implemented:** `none` and `noindex` are detected at comma/whitespace token boundaries. |
 | P2 | PASS semantics for presence-only checks | Prevents users from over-interpreting PASS as quality validation. |
 | P2 | Link check wording | Avoid implying that links were tested or validated. |
 | P3 | Viewport/charset value quality | Could later distinguish merely present from suspicious declarations. |
 
+## Phase 7 P1 remediation — approved and implemented
+
+The user approved both P1 fixes, with tests, on the development branch only.
+
+- Canonical syntax is folded into the existing `canonical` finding. Invalid/non-HTTP(S) canonical URLs set that finding to ISSUE and append evidence/explanation. The inspector no longer emits a separate `canonical-url` finding, preserving the 13-finding count.
+- Robots meta detection treats `noindex` and `none` as ISSUE tokens, case-insensitively and at comma/whitespace boundaries. The explanation notes that `none` means noindex and nofollow.
+- Browser regression suite added at `tests/phase-7-regression-tests.html`.
+- QA tracking appended to `tests/PHASE-5-QA-RECORD.md`.
+
+**Implementation is committed; browser QA is pending.** The regression page must be run in a real browser, then the application fixture and branded PDF should be checked before these changes are marked fully passed.
+
 ## Next phase
 
 Before SEO title/H1/URL lock:
-1. Decide whether to fix the two P1 code findings (conditional finding count and robots `none` token).
-2. Create test fixtures for the robots token cases and canonical syntax cases.
-3. Reconfirm the user-facing status wording for presence-only checks.
-4. Complete final SERP comparison for the shortlisted keyword candidates.
-5. Only then lock the primary/supporting keyword set and write the landing-page SEO elements.
+1. Run the Phase 7 browser regression page and verify all cases pass.
+2. Re-run the standard 972-byte baseline HTML fixture and confirm exactly 13 findings.
+3. Confirm valid, invalid and duplicate canonical cases, plus robots `none` and `noindex`.
+4. Reconfirm user-facing wording for presence-only checks.
+5. Complete final SERP comparison for shortlisted keyword candidates.
+6. Only then lock the primary/supporting keyword set and write landing-page SEO elements.
 
 ## Change control
 
-This audit documents current behavior and recommendations only. No application code, production files, WordPress pages, sitemap, GitHub Pages source or `main` branch was changed by this audit.
+The P1 fixes, regression test page and QA documentation were committed only to `work/browser-rebuild-phase-1`. No merge, deployment, WordPress, sitemap, cPanel or `main` branch change was performed.
