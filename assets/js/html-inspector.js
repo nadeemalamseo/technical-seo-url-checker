@@ -90,20 +90,35 @@
 
     const canonicalNodes = Array.from(doc.querySelectorAll('link[rel~="canonical" i]'));
     const canonicalValues = canonicalNodes.map(n => n.getAttribute("href") || "").filter(Boolean);
-    findings.push(finding("canonical", "Canonical link", canonicalNodes.length === 0 ? "REVIEW" : canonicalNodes.length > 1 ? "ISSUE" : "PASS",
+    const canonicalFinding = finding(
+      "canonical",
+      "Canonical link",
+      canonicalNodes.length === 0 ? "REVIEW" : canonicalNodes.length > 1 ? "ISSUE" : "PASS",
       canonicalValues.length ? canonicalValues.join(" | ") : "No canonical link with href found",
-      canonicalNodes.length === 0 ? "No canonical link was found in the supplied HTML. Confirm whether one is intended for this page." : canonicalNodes.length > 1 ? "More than one canonical link was found. Review for conflicting declarations." : "One canonical link was found. This tool cannot determine whether search engines accept or select it."));
+      canonicalNodes.length === 0
+        ? "No canonical link was found in the supplied HTML. Confirm whether one is intended for this page."
+        : canonicalNodes.length > 1
+          ? "More than one canonical link was found. Review for conflicting declarations."
+          : "One canonical link was found. This tool cannot determine whether search engines accept or select it."
+    );
     if (canonicalValues.length && baseUrl) {
-      try { const canonicalUrl = new URL(canonicalValues[0], baseUrl); if (!/^https?:$/.test(canonicalUrl.protocol)) throw new Error("Unsupported canonical scheme"); }
-      catch (_) { findings.push(finding("canonical-url", "Canonical URL syntax", "ISSUE", canonicalValues[0], "The canonical href is not a valid HTTP or HTTPS URL against the supplied page URL.")); }
+      try {
+        const canonicalUrl = new URL(canonicalValues[0], baseUrl);
+        if (!/^https?:$/.test(canonicalUrl.protocol)) throw new Error("Unsupported canonical scheme");
+      } catch (_) {
+        canonicalFinding.status = "ISSUE";
+        canonicalFinding.evidence += " (invalid HTTP/HTTPS URL syntax against the supplied page URL)";
+        canonicalFinding.explanation = "The canonical href could not be resolved as a valid HTTP or HTTPS URL against the supplied page URL. Review the canonical declaration.";
+      }
     }
+    findings.push(canonicalFinding);
 
     const robots = Array.from(doc.querySelectorAll('meta[name="robots" i], meta[name="googlebot" i]'))
       .map(n => ({ name: n.getAttribute("name"), content: (n.getAttribute("content") || "").trim() }));
-    const noindex = robots.some(x => /(?:^|[,\s])noindex(?:$|[,\s])/i.test(x.content));
-    findings.push(finding("robots-meta", "Meta robots directives", noindex ? "ISSUE" : robots.length ? "PASS" : "REVIEW",
+    const hasNoindexDirective = robots.some(x => /(?:^|[,\\s])(?:noindex|none)(?:$|[,\\s])/i.test(x.content));
+    findings.push(finding("robots-meta", "Meta robots directives", hasNoindexDirective ? "ISSUE" : robots.length ? "PASS" : "REVIEW",
       robots.length ? robots.map(x => x.name + ": " + x.content).join(" | ") : "No robots/googlebot meta directive found",
-      noindex ? "A noindex directive appears in the supplied HTML. Confirm that this is intentional." : robots.length ? "Robots meta directives are present without a detected noindex token. HTTP X-Robots-Tag headers are not visible in supplied HTML." : "No robots meta directive was found. This does not establish the server's robots headers or robots.txt rules."));
+      hasNoindexDirective ? "A noindex or none directive appears in the supplied HTML. The none value means noindex and nofollow. Confirm that this is intentional." : robots.length ? "Robots meta directives are present without a detected noindex or none token. HTTP X-Robots-Tag headers are not visible in supplied HTML." : "No robots meta directive was found. This does not establish the server's robots headers or robots.txt rules."));
 
     const images = Array.from(doc.querySelectorAll("img"));
     const missingAlt = images.filter(img => !img.hasAttribute("alt"));
