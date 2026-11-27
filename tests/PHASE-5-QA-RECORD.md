@@ -85,7 +85,7 @@ These require an actual browser session and must not be represented as passed:
 No merge, publication or deployment was performed. The `main` branch remains the production source.
 
 
-## Phase 6 — Branded client-ready PDF report implementation
+## Phase 6 — Branded client-ready PDF report implementation and browser QA
 
 Date: 2026-11-28  
 Implementation branch: `work/browser-rebuild-phase-1`  
@@ -103,21 +103,24 @@ Implementation plan: `docs/BRANDED-PDF-REPORT-IMPLEMENTATION-PLAN.md`
 - [x] Keep client/provider names in page memory only; no persistence or transmission code added.
 - [x] Keep all changes on the development branch; no production deployment.
 
-### Implementation status
+### Implementation and browser QA
 - [x] TXT download control replaced by “Save branded PDF”.
 - [x] Client and service-provider name fields added to generated report view.
 - [x] Report print layout and A4 page styling added.
 - [x] Browser print dialog guidance added; users must select “Save as PDF”.
-- [ ] Real-browser print-to-PDF output verified.
-- [ ] Chrome PDF output inspected.
-- [ ] Edge PDF output inspected.
-- [ ] Long names, long URLs and long evidence checked for clipping/overflow.
-- [ ] Multi-page pagination and finding-card page breaks verified.
-- [ ] Empty identity fields and populated identity fields verified in exported PDF.
+- [x] User generated and supplied the first three-page PDF; report structure, 13 findings, evidence, limitations and attribution visually inspected.
+- [x] User generated and supplied a second PDF with long client and provider names; both names wrapped correctly without visible clipping, overlap or layout distortion.
+- [x] User confirmed PDF export works in Google Chrome and Microsoft Edge and produces the same results in both browsers.
+- [x] Multi-page A4 pagination visually inspected in the supplied PDFs.
+- [x] Populated identity fields verified in exported PDFs.
+- [ ] Empty identity fields verified in exported PDF.
+- [ ] Very long target URLs and unusually long evidence strings stress-tested.
 - [ ] Screen-reader behavior for report identity fields verified.
 
 ### Important export wording
 This implementation uses the browser's native print dialog. It is a **Save as PDF** workflow, not a silent/direct PDF file download. The user chooses the PDF destination in the print dialog.
 
-### QA status
-The Phase 5 QA observations above describe the previous TXT-export implementation and prior user browser tests. They do not verify the new PDF/print workflow. The new report feature remains **implemented but not browser-QA approved** until the outstanding checks above are completed.
+### QA conclusion
+**Branded PDF visual QA: passed for the user-supplied Chrome and Edge exports, including populated custom identity fields and the long-name test.** The user reports consistent output in both browsers. Empty identity fields, extreme URL/evidence lengths and screen-reader behavior remain unverified and must not be claimed as passed.
+
+No merge, publication or deployment was performed. The `main` branch remains the production source.
