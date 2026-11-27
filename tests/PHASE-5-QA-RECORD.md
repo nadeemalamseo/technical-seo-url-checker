@@ -60,13 +60,17 @@ These require an actual browser session and must not be represented as passed:
 - [ ] Verify keyboard navigation and screen-reader announcements.
 - [x] User tested `https://example.com/`; browser access restriction was reported without being labelled an SEO failure, and the page automatically scrolled to the HTML Inspection panel.
 - [ ] Confirm keyboard focus lands on the HTML Inspection panel after automatic scrolling.
-- [ ] Test live requests against real CORS-enabled, redirecting, non-HTML and HTTP error-response sites.
+- [x] User tested `https://httpbin.org/html`; browser received readable HTTP 200, `text/html; charset=utf-8`, 3,741 bytes, with no redirect reported.
+- [x] Screenshot and TXT report confirm readable live HTML was automatically passed to the local inspector and 13 source-level checks were generated.
+- [x] Corrected the status message that incorrectly said to run HTML Inspection separately when live HTML had already been inspected automatically.
+- [ ] Re-test the corrected live-response status wording in the preview.
+- [ ] Test redirecting, non-HTML and HTTP error-response sites.
 - [ ] Confirm behavior across at least two browser engines.
 
 ## Current QA conclusion
 
 **Code-level QA: passed for the checks listed above.**  
-**Real-browser QA: in progress.** File upload, HTML paste, corrected empty-H1 classification, TXT report export and mobile layout are confirmed by the user. Automatic fallback scrolling is confirmed for a browser-blocked URL. Keyboard focus, CORS-readable live requests, redirect/non-HTML/HTTP error cases, broader accessibility and second-browser checks remain pending. Mobile layout and corrected empty-H1 on-screen result were confirmed by the user.  
+**Real-browser QA: in progress.** File upload, HTML paste, corrected empty-H1 classification, TXT report export and mobile layout are confirmed by the user. Automatic fallback scrolling is confirmed for a browser-blocked URL. Keyboard focus, redirect/non-HTML/HTTP error cases, broader accessibility and second-browser checks remain pending. Mobile layout and corrected empty-H1 on-screen result were confirmed by the user.  
 **CI: no status checks were returned for the inspected development commits; CI is not claimed as passed.**
 
 No merge, publication or deployment was performed. The `main` branch remains the production source.
