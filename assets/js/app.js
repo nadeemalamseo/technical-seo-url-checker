@@ -19,7 +19,7 @@
     addEvidenceRow(list,"Content type",result.contentType);
     addEvidenceRow(list,"Content-Length header",result.contentLengthHeader?result.contentLengthHeader+" bytes (if supplied and readable)":"Not supplied or not readable");
     addEvidenceRow(list,"HTML bytes read",result.isHtml?result.bytesRead+(result.htmlTruncated?" (capped at 2 MiB)":""):"Not read — response was not HTML");
-    addEvidenceRow(list,"HTML response",result.isHtml?(result.htmlTruncated?"HTML received; inspection was size-limited":"HTML received"):"Not identified as HTML");
+    addEvidenceRow(list,"HTML response",result.isHtml?(result.bytesRead>0?(result.htmlTruncated?"HTML body received; inspection was size-limited":"HTML body received"):"HTML response type detected; no HTML body bytes read"):"Not identified as HTML");
     liveEvidence.append(heading,description,list);
     if(result.note){const note=document.createElement("p");note.className="evidence-note";note.textContent=result.note;liveEvidence.append(note);}
     const limitation=document.createElement("p");limitation.className="evidence-note";limitation.textContent="Limitations: redirects are not followed; the browser may hide cross-origin redirect destinations and response headers. This does not reveal search-engine selected canonicals or rendered/indexing decisions.";liveEvidence.append(limitation);
