@@ -17,6 +17,7 @@
   <meta name="twitter:description" content="A browser-based interface for focused, single-URL technical SEO checks.">
   <link rel="canonical" href="https://nadeemalamseo.github.io/technical-seo-url-checker/">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/live-checker.js" defer></script>
   <script src="assets/js/app.js" defer></script>
 </head>
 <body>
@@ -42,7 +43,7 @@
       <div class="panel-heading">
         <div>
           <h2 id="live-heading">1. Live URL Check</h2>
-          <p>Enter one HTTP or HTTPS page URL. The finished tool will inspect only the response information that your browser is permitted to read.</p>
+          <p>Enter one HTTP or HTTPS page URL. The tool requests the page directly from your browser and reports only response information that the remote server permits the browser to read.</p>
         </div>
         <span class="step-label">Primary method</span>
       </div>
@@ -69,7 +70,7 @@
       </div>
       <div class="fallback-intro">
         <strong>Why is this option here?</strong>
-        Some websites block cross-origin browser access. That restriction does not mean the page has an SEO problem. In the finished tool, this panel will be surfaced automatically when a live check is blocked; you can then paste or select the page's HTML source.
+        Some websites block cross-origin browser access. That restriction does not mean the page has an SEO problem. If a live request is blocked, times out or returns an unreadable response, this panel is brought into view automatically so you can continue with page source.
       </div>
       <form id="html-form" novalidate>
         <label class="field-label" for="html-source">Paste HTML source</label>
@@ -81,24 +82,25 @@
           </div>
           <span class="file-name" id="file-name">No file selected</span>
         </div>
-        <p class="field-help" id="html-help">The completed version will parse supplied HTML locally in your browser without executing scripts or sending the source to a server.</p>
+        <p class="field-help" id="html-help">The HTML parser will process supplied source locally in your browser without executing scripts or sending the source to a server. Paste/upload analysis is scheduled for Phase 4.</p>
         <div class="file-row">
           <button class="btn btn-primary" type="submit">Analyze HTML</button>
           <button class="btn btn-secondary" id="clear-html" type="button">Clear HTML</button>
         </div>
         <div class="status-message" id="html-status" role="status" aria-live="polite"></div>
       </form>
-      <p class="privacy-note"><strong>Preview limitation:</strong> HTML analysis is not active in this build. The current interface does not read or upload selected files or pasted HTML.</p>
+      <p class="privacy-note"><strong>Current phase:</strong> The live URL request engine is being implemented. Pasted/uploaded HTML is not read or processed yet; that capability is scheduled for Phase 4.</p>
     </section>
 
     <section class="panel" aria-labelledby="results-heading">
       <div class="panel-heading">
         <div>
           <h2 id="results-heading">Analysis summary</h2>
-          <p>Results will appear here after the analysis engines are implemented and tested. No SEO score or ranking prediction is used.</p>
+          <p>Live response evidence will appear here when your browser can read the page. HTML-level SEO findings will be added in a later phase. No SEO score or ranking prediction is used.</p>
         </div>
         <span class="step-label">Results area</span>
       </div>
+      <div id="live-evidence" class="live-evidence" hidden aria-live="polite"></div>
       <div class="placeholder-grid" aria-label="Finding count placeholders">
         <div class="metric"><strong>—</strong><span>Passed</span></div>
         <div class="metric"><strong>—</strong><span>Review</span></div>
@@ -123,7 +125,7 @@
       <div class="limits">
         <article class="limit-card">
           <h3>Browser access is restricted</h3>
-          <p>A website may load normally for a person but block another website's JavaScript from reading its response. The tool will not bypass that restriction with a proxy.</p>
+          <p>A website may load normally for a person but block another website's JavaScript from reading its response. The tool will not bypass that restriction with a proxy. Browser failures are reported as access limitations, not SEO issues.</p>
         </article>
         <article class="limit-card">
           <h3>HTML is not a full server response</h3>
