@@ -63,7 +63,8 @@ These require an actual browser session and must not be represented as passed:
 - [ ] Confirm keyboard focus lands on the HTML Inspection panel after automatic scrolling.
 - [x] User confirmed visible keyboard focus moves between interactive controls during Tab navigation.
 - [x] User confirmed the HTML analysis action runs when the Analyze HTML button is focused and Enter is pressed.
-- [ ] Verify Space-key activation and screen-reader announcements.
+- [x] User confirmed Space-key activation successfully runs the focused Analyze HTML button.
+- [ ] Verify screen-reader announcements.
 - [x] User tested `https://httpbin.org/html`; browser received readable HTTP 200, `text/html; charset=utf-8`, 3,741 bytes, with no redirect reported.
 - [x] Screenshot and TXT report confirm readable live HTML was automatically passed to the local inspector and 13 source-level checks were generated.
 - [x] Corrected the status message that incorrectly said to run HTML Inspection separately when live HTML had already been inspected automatically.
