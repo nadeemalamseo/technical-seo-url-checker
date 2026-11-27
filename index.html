@@ -18,6 +18,7 @@
   <link rel="canonical" href="https://nadeemalamseo.github.io/technical-seo-url-checker/">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script src="assets/js/live-checker.js" defer></script>
+  <script src="assets/js/html-inspector.js" defer></script>
   <script src="assets/js/app.js" defer></script>
 </head>
 <body>
@@ -34,7 +35,7 @@
       <div class="eyebrow">MarketLatch · Technical SEO</div>
       <h1 id="page-title">Technical SEO URL Checker</h1>
       <p>Review important URL-level technical SEO signals in one focused workflow. Start with a single page URL; if your browser cannot read the remote page, the HTML inspection route is available below.</p>
-      <div class="build-note">Browser live requests · HTML analysis is the next stage</div>
+      <div class="build-note">Live URL checks · Private local HTML inspection</div>
     </div>
   </section>
 
@@ -64,7 +65,7 @@
       <div class="panel-heading">
         <div>
           <h2 id="html-heading">2. HTML Inspection</h2>
-          <p>Use this alternative when the browser cannot access the live page response.</p>
+          <p>Paste or upload one HTML document for local technical SEO inspection. This also works when browser access to the live page is restricted.</p>
         </div>
         <span class="step-label">Fallback method</span>
       </div>
@@ -74,7 +75,7 @@
       </div>
       <form id="html-form" novalidate>
         <label class="field-label" for="html-source">Paste HTML source</label>
-        <textarea id="html-source" name="html" spellcheck="false" placeholder="Paste the page's HTML source here when HTML inspection is enabled." aria-describedby="html-help"></textarea>
+        <textarea id="html-source" name="html" spellcheck="false" placeholder="Paste the page source here (maximum 2 MiB)." aria-describedby="html-help"></textarea>
         <div class="file-row">
           <div>
             <input class="file-input" id="html-file" type="file" accept=".html,.htm,text/html">
@@ -82,30 +83,31 @@
           </div>
           <span class="file-name" id="file-name">No file selected</span>
         </div>
-        <p class="field-help" id="html-help">The HTML parser will process supplied source locally in your browser without executing scripts or sending the source to a server. Paste/upload analysis is scheduled for Phase 4.</p>
+        <p class="field-help" id="html-help">Source is processed locally in your browser. Scripts are not executed and your HTML is not sent to a server. Maximum source size: 2 MiB.</p>
         <div class="file-row">
           <button class="btn btn-primary" type="submit">Analyze HTML</button>
           <button class="btn btn-secondary" id="clear-html" type="button">Clear HTML</button>
         </div>
         <div class="status-message" id="html-status" role="status" aria-live="polite"></div>
       </form>
-      <p class="privacy-note"><strong>Current phase:</strong> The live URL request engine is being implemented. Pasted/uploaded HTML is not read or processed yet; that capability is scheduled for Phase 4.</p>
+      <p class="privacy-note"><strong>Privacy:</strong> Pasted or selected HTML is read only after you choose Analyze HTML, processed locally, and never uploaded by this tool.</p>
     </section>
 
     <section class="panel" aria-labelledby="results-heading">
       <div class="panel-heading">
         <div>
           <h2 id="results-heading">Analysis summary</h2>
-          <p>Live response evidence will appear here when your browser can read the page. HTML-level SEO findings will be added in a later phase. No SEO score or ranking prediction is used.</p>
+          <p>Live response evidence and local HTML findings appear here when available. Findings are evidence-based; no SEO score or ranking prediction is used.</p>
         </div>
         <span class="step-label">Results area</span>
       </div>
       <div id="live-evidence" class="live-evidence" hidden aria-live="polite"></div>
-      <div class="placeholder-grid" aria-label="Finding count placeholders">
-        <div class="metric"><strong>—</strong><span>Passed</span></div>
-        <div class="metric"><strong>—</strong><span>Review</span></div>
-        <div class="metric"><strong>—</strong><span>Issues</span></div>
-        <div class="metric"><strong>—</strong><span>Not checked</span></div>
+      <div id="html-results" class="html-results" hidden aria-live="polite"></div>
+      <div class="placeholder-grid" id="finding-counts" aria-label="Finding counts">
+        <div class="metric"><strong id="count-pass">—</strong><span>Passed</span></div>
+        <div class="metric"><strong id="count-review">—</strong><span>Review</span></div>
+        <div class="metric"><strong id="count-issue">—</strong><span>Issues</span></div>
+        <div class="metric"><strong id="count-not-checked">—</strong><span>Not checked</span></div>
       </div>
       <div class="status-legend" aria-label="Finding status definitions">
         <span class="status-chip pass">PASS · verified</span>
