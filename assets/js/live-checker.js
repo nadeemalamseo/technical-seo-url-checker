@@ -213,7 +213,7 @@
         ok: false,
         kind: classification.kind,
         message: classification.message,
-        fallback: true
+        fallback: classification.fallback !== false
       };
     } finally {
       clearTimeout(timeoutId);
