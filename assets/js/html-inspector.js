@@ -71,7 +71,7 @@
 
     const charsetMeta = doc.querySelector("meta[charset]");
     const httpEquiv = doc.querySelector('meta[http-equiv="content-type" i]');
-    const charset = charsetMeta?.getAttribute("charset") || httpEquiv?.getAttribute("content") || "";
+    const httpCharset = (httpEquiv?.getAttribute("content") || "").match(/charset\\s*=\\s*([^;\\s]+)/i);\n    const charset = charsetMeta?.getAttribute("charset") || (httpCharset ? httpCharset[1] : "");
     findings.push(finding("charset", "Character encoding", charset ? "PASS" : "REVIEW",
       charset || "No charset declaration found in the HTML",
       charset ? "A character encoding declaration is present." : "Consider declaring UTF-8 near the start of the document head. The actual HTTP response encoding cannot be confirmed from this source."));
