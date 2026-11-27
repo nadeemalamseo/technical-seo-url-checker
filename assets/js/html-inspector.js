@@ -10,20 +10,20 @@
 
   function neutralizeRemoteResources(source) {
     let safe = source
-      .replace(/<(iframe|frame|object|embed)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "")
-      .replace(/<(iframe|frame|object|embed)\\b[^>]*\\/?\\s*>/gi, "")
-      .replace(/<base\\b[^>]*\\/?\\s*>/gi, "")
-      .replace(/<meta\\b(?=[^>]*http-equiv\\s*=\\s*["']?refresh)[^>]*\\/?\\s*>/gi, "");
-    safe = safe.replace(/<([a-z][\\w:-]*)\\b[^>]*>/gi, (tag) => {
-      const name = (tag.match(/^<([a-z][\\w:-]*)/i) || [,""])[1].toLowerCase();
+      .replace(/<(iframe|frame|object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+      .replace(/<(iframe|frame|object|embed)\b[^>]*\/?\s*>/gi, "")
+      .replace(/<base\b[^>]*\/?\s*>/gi, "")
+      .replace(/<meta\b(?=[^>]*http-equiv\s*=\s*["']?refresh)[^>]*\/?\s*>/gi, "");
+    safe = safe.replace(/<([a-z][\w:-]*)\b[^>]*>/gi, (tag) => {
+      const name = (tag.match(/^<([a-z][\w:-]*)/i) || [,""])[1].toLowerCase();
       if (name === "link") {
-        const rel = (tag.match(/\\brel\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i) || []).slice(1).find(Boolean) || "";
-        if (!rel.split(/\\s+/).some(value => value.toLowerCase() === "canonical")) return "";
+        const rel = (tag.match(/\brel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(Boolean) || "";
+        if (!rel.split(/\s+/).some(value => value.toLowerCase() === "canonical")) return "";
       }
       return tag
-        .replace(/\\s(?:src|srcset|poster|srcdoc|data)\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
-        .replace(/\\sstyle\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
-        .replace(name === "image" || name === "use" ? /\\s(?:href|xlink:href)\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)/gi : /$a/, "");
+        .replace(/\s(?:src|srcset|poster|srcdoc|data)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+        .replace(/\sstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+        .replace(name === "image" || name === "use" ? /\s(?:href|xlink:href)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi : /$a/, "");
     });
     return safe;
   }
