@@ -3,7 +3,7 @@
 Date: 2026-11-28
 Project: MarketLatch Free SEO Tools — Tool 01, Technical SEO URL Checker
 Branch: `work/browser-rebuild-phase-1`
-Status: Approved for development; not yet browser-QA approved.
+Status: Implemented; Chrome and Edge PDF output visually verified by the user. Extreme-length edge cases and screen-reader behavior remain open.
 
 ## Locked decision
 Replace the current TXT export with a branded, client-ready report workflow. The report must be suitable for an SEO professional to share with a client and must support custom client and service-provider names.
@@ -55,7 +55,14 @@ Replace the current TXT export with a branded, client-ready report workflow. The
 - [ ] All 13 findings, exact statuses, evidence, explanations and limitations are present.
 - [ ] Report clearly states inspection method, target URL, timestamp and source size.
 - [ ] Print output is branded, readable, paginated and free of tool UI controls.
-- [ ] Chrome and Edge Save as PDF output is checked.
-- [ ] Long text does not clip or overlap.
+- [x] User confirmed Chrome and Edge Save as PDF output works and produces the same results.
+- [x] Long client/provider names do not visibly clip or overlap in the supplied PDF. Very long URLs and unusually long evidence strings remain unverified.
 - [ ] No external network dependency is added.
-- [ ] QA record updated; production remains untouched.
+- [x] QA record updated; production remains untouched.
+
+
+## Browser QA outcome — 2026-11-28
+
+The user supplied two exported PDFs. Visual review confirmed the report contents, all 13 findings, three-page A4 pagination, limitations and attribution. The second PDF used long custom client/provider names; both wrapped within their identity fields without visible clipping, overlap or layout distortion. The user additionally confirmed the same PDF workflow and results in Google Chrome and Microsoft Edge.
+
+Remaining unverified: blank identity fields in an exported PDF, extreme-length URLs/evidence, and screen-reader behavior. Do not describe these as passed.
