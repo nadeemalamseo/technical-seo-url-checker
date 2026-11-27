@@ -20,16 +20,18 @@
       if (name === "link") {
         const rel = (tag.match(/\brel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(Boolean) || "";
         if (!rel.split(/\s+/).some(value => value.toLowerCase() === "canonical")) return "";
+        const href = (tag.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(value => value !== undefined);
+        return href === undefined ? '<link rel="canonical">' : '<link rel="canonical" href="' + href.replace(/"/g, "&quot;") + '">';
       }
       return tag
-        .replace(/\s(?:src|srcset|poster|srcdoc|data|background)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+        .replace(/\s(?:src|srcset|poster|srcdoc|data|background|manifest|ping|action|formaction)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
         .replace(/\sstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
         .replace(name === "image" || name === "use" || name === "feimage" ? /\s(?:href|xlink:href)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi : /$a/, "");
     });
     return safe;
   }
 
-  function inspect(source, baseUrl) {
+    function inspect(source, baseUrl) {
     if (typeof source !== "string" || !source.trim()) {
       throw new Error("The supplied HTML is empty. Paste or select a non-empty HTML document.");
     }
