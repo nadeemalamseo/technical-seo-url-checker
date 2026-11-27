@@ -50,7 +50,10 @@
     return { ok: true, url: parsed.href, protocol: parsed.protocol, hostname: parsed.hostname };
   }
 
-  function classifyFetchError(error, signal) {
+  function classifyFetchError(error, signal, externalSignal) {
+    if (externalSignal && externalSignal.aborted) {
+      return { kind: "cancelled", message: "The live check was cancelled.", fallback: false };
+    }
     if (signal && signal.aborted) {
       return {
         kind: "timeout",
@@ -131,6 +134,12 @@
       ? Math.min(Math.max(options.timeoutMs, 1000), 30000)
       : DEFAULT_TIMEOUT_MS;
     const controller = new AbortController();
+    const externalSignal = options.signal || null;
+    const forwardAbort = () => controller.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) controller.abort();
+      else externalSignal.addEventListener("abort", forwardAbort, { once: true });
+    }
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
@@ -199,7 +208,7 @@
 
       return result;
     } catch (error) {
-      const classification = classifyFetchError(error, controller.signal);
+      const classification = classifyFetchError(error, controller.signal, externalSignal);
       return {
         ok: false,
         kind: classification.kind,
@@ -208,6 +217,7 @@
       };
     } finally {
       clearTimeout(timeoutId);
+      if (externalSignal) externalSignal.removeEventListener("abort", forwardAbort);
     }
   }
 
