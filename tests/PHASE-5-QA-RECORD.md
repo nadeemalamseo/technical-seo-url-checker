@@ -60,7 +60,7 @@ These require an actual browser session and must not be represented as passed:
 - [x] User confirmed keyboard Tab navigation reaches the URL field, Analyze URL, Clear, HTML source field, file chooser and HTML buttons in a logical order, with visible focus indicators.
 - [ ] Verify screen-reader announcements.
 - [x] User tested `https://example.com/`; browser access restriction was reported without being labelled an SEO failure, and the page automatically scrolled to the HTML Inspection panel.
-- [ ] Confirm keyboard focus lands on the HTML Inspection panel after automatic scrolling.
+- [x] User confirmed that after a browser-blocked URL triggers automatic fallback, keyboard focus moves to the HTML source field.
 - [x] User confirmed visible keyboard focus moves between interactive controls during Tab navigation.
 - [x] User confirmed the HTML analysis action runs when the Analyze HTML button is focused and Enter is pressed.
 - [x] User confirmed Space-key activation successfully runs the focused Analyze HTML button.
