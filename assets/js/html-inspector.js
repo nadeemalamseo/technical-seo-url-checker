@@ -10,7 +10,7 @@
 
   function neutralizeRemoteResources(source) {
     let safe = source
-      .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi, "")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, "")
       .replace(/<(iframe|frame|object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
       .replace(/<(iframe|frame|object|embed)\b[^>]*\/?\s*>/gi, "")
       .replace(/<base\b[^>]*\/?\s*>/gi, "")
