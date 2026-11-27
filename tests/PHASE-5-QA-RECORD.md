@@ -74,7 +74,8 @@ These require an actual browser session and must not be represented as passed:
 - [x] User tested `https://httpbin.org/status/404`; checker reported HTTP 404, no redirect, `text/html; charset=utf-8`, zero HTML bytes read, and no fabricated page-level findings. The result is treated as an HTTP response observation, not a site-wide SEO failure.
 - [x] Updated the live evidence wording for zero-byte HTML responses to “HTML response type detected; no HTML body bytes read.” User retested `https://httpbin.org/status/404` on the updated preview; screenshot confirms HTTP 404, zero HTML bytes, and the corrected wording.
 - [x] User tested `https://httpbin.org/html` in Microsoft Edge; the browser displayed the corrected readable-response message and automatically inspected the HTML locally, confirming the readable-HTML path in a second browser engine.
-- [ ] Confirm behavior across at least two browser engines for HTTP errors and redirects.
+- [x] User tested `https://httpbin.org/status/404` in Microsoft Edge; checker displayed HTTP 404 and correctly described it as server-response evidence rather than a complete SEO diagnosis.
+- [ ] Confirm redirect handling in Microsoft Edge.
 
 ## Current QA conclusion
 
