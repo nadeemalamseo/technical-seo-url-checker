@@ -65,7 +65,8 @@ These require an actual browser session and must not be represented as passed:
 - [x] Corrected the status message that incorrectly said to run HTML Inspection separately when live HTML had already been inspected automatically.
 - [ ] Re-test the corrected live-response status wording in the preview.
 - [x] User tested `https://httpbin.org/redirect/1`; the browser returned an opaque redirect, and the checker stopped without following it or inventing a destination.
-- [ ] Test non-HTML and HTTP error-response sites.
+- [x] User tested `https://httpbin.org/json`; browser received a readable HTTP response and the checker correctly identified that the response was not HTML, without running HTML-only checks.
+- [ ] Test HTTP error-response sites.
 - [ ] Confirm behavior across at least two browser engines.
 
 ## Current QA conclusion
