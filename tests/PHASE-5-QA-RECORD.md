@@ -166,3 +166,25 @@ The user approved fixing both P1 findings from `docs/PHASE-7-FEATURE-TO-INTENT-A
 **Current status: implementation committed; real-browser regression verification pending.** Do not claim the fixes are fully QA-passed until the user runs the regression page and application tests.
 
 No merge, publication, deployment, cPanel upload, WordPress change, sitemap change, or `main` branch modification was performed.
+
+
+### Phase 7 — P1 regression browser verification
+
+Date: 2026-11-28  
+Browser: Google Chrome (user-supplied screenshot)
+
+- [x] User ran `tests/phase-7-regression-tests.html` from the development preview.
+- [x] Screenshot showed **9 / 9 regression tests passed**.
+- [x] Valid canonical URL preserves exactly 13 findings.
+- [x] Invalid canonical scheme remains inside the canonical finding.
+- [x] Relative canonical URL resolves against the supplied page URL.
+- [x] Duplicate canonical declarations remain one finding.
+- [x] Robots `none` is detected as ISSUE.
+- [x] Case-insensitive and comma-separated `noindex` / `none` tokens are detected.
+- [x] Googlebot `none` is detected.
+- [x] `notnone` does not trigger a false positive.
+- [x] Existing `noindex` detection remains intact.
+
+**Phase 7 P1 regression result: PASS — 9/9 in the user's Chrome browser.** This verifies the dedicated regression suite. It does not independently establish screen-reader accessibility or every browser's behavior.
+
+No merge, deployment, cPanel upload, WordPress change, sitemap change, or `main` branch modification was performed.
