@@ -61,6 +61,7 @@ These require an actual browser session and must not be represented as passed:
 - [ ] Verify screen-reader announcements.
 - [x] User tested `https://example.com/`; browser access restriction was reported without being labelled an SEO failure, and the page automatically scrolled to the HTML Inspection panel.
 - [ ] Confirm keyboard focus lands on the HTML Inspection panel after automatic scrolling.
+- [x] User confirmed visible keyboard focus now moves between interactive controls during Tab navigation; keyboard-only operation is being checked. Specific Enter/Space activation of the HTML analysis button is not yet explicitly confirmed.
 - [x] User tested `https://httpbin.org/html`; browser received readable HTTP 200, `text/html; charset=utf-8`, 3,741 bytes, with no redirect reported.
 - [x] Screenshot and TXT report confirm readable live HTML was automatically passed to the local inspector and 13 source-level checks were generated.
 - [x] Corrected the status message that incorrectly said to run HTML Inspection separately when live HTML had already been inspected automatically.
