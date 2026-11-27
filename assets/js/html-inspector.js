@@ -57,7 +57,7 @@
       !description ? "Add a concise, page-specific meta description." : description.length > 160 ? "Review the length and clarity. Search engines may generate a different snippet; 160 characters is not a fixed limit." : "A non-empty meta description is present in the supplied source."));
 
     const h1s = Array.from(doc.querySelectorAll("h1"));
-    const h1Texts = h1s.map(node => (node.textContent || "").replace(/\\s+/g, " ").trim());
+    const h1Texts = h1s.map(node => (node.textContent || "").replace(/\s+/g, " ").trim());
     const nonEmptyH1s = h1Texts.filter(Boolean);
     const emptyH1Count = h1s.length - nonEmptyH1s.length;
     const h1Status = !h1s.length || !nonEmptyH1s.length ? "ISSUE" : h1s.length > 1 ? "REVIEW" : "PASS";
