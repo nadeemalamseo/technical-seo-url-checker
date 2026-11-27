@@ -39,38 +39,65 @@
     document.querySelector("#count-issue").textContent=counts.ISSUE;
     document.querySelector("#count-not-checked").textContent=counts["NOT CHECKED"];
   }
+  function makeText(tag,className,value){const el=document.createElement(tag);if(className)el.className=className;el.textContent=value;return el;}
+  function addReportIdentity(report){
+    const identity=document.createElement("section");identity.className="report-identity";
+    identity.append(makeText("div","report-kicker","MARKETLATCH · CLIENT REPORT"));
+    identity.append(makeText("h2","report-main-title","Technical SEO URL Inspection Report"));
+    identity.append(makeText("p","report-subtitle","Evidence-based inspection of one page's supplied HTML source."));
+    const grid=document.createElement("div");grid.className="identity-grid";
+    const fields=[
+      {id:"report-client-name",label:"Client / business name",placeholder:"Enter client or business name",preview:"report-client-preview",previewLabel:"Prepared for"},
+      {id:"report-provider-name",label:"Service provider name",placeholder:"Enter your name or agency",preview:"report-provider-preview",previewLabel:"Prepared by"}
+    ];
+    fields.forEach(field=>{
+      const wrap=document.createElement("div");wrap.className="identity-field";
+      const label=makeText("label","",field.label);label.htmlFor=field.id;
+      const input=document.createElement("input");input.id=field.id;input.type="text";input.maxLength=120;input.placeholder=field.placeholder;input.autocomplete="off";
+      const preview=makeText("p","identity-preview","");preview.dataset.emptyLabel=field.previewLabel;preview.id=field.preview;preview.hidden=true;
+      input.addEventListener("input",()=>{preview.textContent=input.value.trim()?field.previewLabel+": "+input.value.trim():"";preview.hidden=!input.value.trim();});
+      wrap.append(label,input,preview);grid.append(wrap);
+    });
+    const meta=document.createElement("dl");meta.className="report-meta";
+    const addMeta=(label,value)=>{const wrap=document.createElement("div");wrap.className="report-meta-item";wrap.append(makeText("dt","",label),makeText("dd","",value));meta.append(wrap);};
+    addMeta("Target URL",report.pageUrl);
+    addMeta("Inspection date",new Date().toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}));
+    addMeta("Analysis method",report.sourceLabel||"Supplied HTML source · local browser inspection");
+    addMeta("HTML source size",report.sourceBytes.toLocaleString()+" bytes");
+    identity.append(grid,meta);
+    return identity;
+  }
   function renderHtmlReport(report){
     htmlResults.replaceChildren();htmlResults.hidden=false;
-    const heading=document.createElement("h3");heading.className="evidence-title";heading.textContent="HTML inspection findings";
-    const intro=document.createElement("p");intro.className="evidence-description";intro.textContent=report.title+" · "+report.sourceBytes.toLocaleString()+" source bytes · "+(report.sourceLabel||"Supplied HTML source")+" · Page URL: "+report.pageUrl+" · Parsed locally in this browser.";
+    const identity=addReportIdentity(report);
+    const heading=makeText("h3","evidence-title","Inspection findings");
+    const intro=makeText("p","evidence-description",report.title+" · "+report.findings.length+" source-level checks · Parsed locally in this browser.");
+    const counts={"PASS":0,"REVIEW":0,"ISSUE":0,"NOT CHECKED":0};report.findings.forEach(item=>counts[item.status]=(counts[item.status]||0)+1);
+    const summary=document.createElement("div");summary.className="report-summary";
+    [["PASS",counts.PASS],["REVIEW",counts.REVIEW],["ISSUE",counts.ISSUE],["NOT CHECKED",counts["NOT CHECKED"]]].forEach(([label,count])=>{
+      const card=document.createElement("div");card.className="report-summary-card";
+      card.append(makeText("strong","",String(count)),makeText("span","",label));summary.append(card);
+    });
     const list=document.createElement("div");list.className="finding-list";
     report.findings.forEach(item=>{
       const card=document.createElement("article");card.className="finding-card";
       const top=document.createElement("div");top.className="finding-top";
-      const name=document.createElement("h4");name.textContent=item.label;
-      const status=document.createElement("span");status.className="finding-status status-"+item.status.toLowerCase().replace(/\s+/g,"-");status.textContent=item.status;
+      const name=makeText("h4","",item.label);
+      const status=makeText("span","finding-status status-"+item.status.toLowerCase().replace(/\s+/g,"-"),item.status);
       top.append(name,status);
-      const evidence=document.createElement("p");evidence.className="finding-evidence";evidence.textContent=item.evidence;
-      const explanation=document.createElement("p");explanation.className="finding-explanation";explanation.textContent=item.explanation;
-      card.append(top,evidence,explanation);list.append(card);
+      card.append(top,makeText("p","finding-evidence","Evidence: "+item.evidence),makeText("p","finding-explanation","Assessment: "+item.explanation));list.append(card);
     });
-    const limitHeading=document.createElement("h4");limitHeading.className="limitations-title";limitHeading.textContent="Inspection limitations";
+    const limitHeading=makeText("h4","limitations-title","Scope and inspection limitations");
     const limitList=document.createElement("ul");limitList.className="report-limitations";
-    report.limitations.forEach(value=>{const li=document.createElement("li");li.textContent=value;limitList.append(li);});
-    const exportButton=document.createElement("button");exportButton.type="button";exportButton.className="btn btn-primary export-button";exportButton.textContent="Download TXT report";
-    exportButton.addEventListener("click",()=>downloadTextReport(report));
-    htmlResults.append(heading,intro,list,limitHeading,limitList,exportButton);
+    report.limitations.forEach(value=>limitList.append(makeText("li","",value)));
+    const note=makeText("p","report-disclaimer","This is a focused, source-level HTML inspection report. It is not a full technical SEO audit, does not verify Google indexing or rankings, and does not establish how search engines render or select canonical URLs.");
+    const footer=document.createElement("div");footer.className="report-footer";footer.append(makeText("strong","report-footer-brand","MarketLatch"),makeText("span","","CONNECT. GROW. SUCCEED. · marketlatch.com"),makeText("small","","Generated locally in the browser. Client and provider names are not uploaded."));
+    const exportButton=makeText("button","btn btn-primary export-button","Save branded PDF");
+    exportButton.type="button";exportButton.addEventListener("click",()=>window.print());
+    const hint=makeText("p","pdf-hint","Your browser's print dialog will open. Choose “Save as PDF” as the destination to create the PDF file.");
+    htmlResults.append(identity,heading,intro,summary,list,limitHeading,limitList,note,footer,exportButton,hint);
     updateCounts(report.findings);
     htmlResults.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
-  }
-  function downloadTextReport(report){
-    const lines=["MARKETLATCH — TECHNICAL SEO URL CHECKER","LOCAL HTML INSPECTION REPORT","", "Document: "+report.title,"Page URL: "+report.pageUrl,"Source size: "+report.sourceBytes+" bytes","Generated: "+new Date().toISOString(),"","FINDINGS"];
-    report.findings.forEach(item=>lines.push("", "["+item.status+"] "+item.label,"Evidence: "+item.evidence,"Assessment: "+item.explanation));
-    lines.push("","LIMITATIONS",...report.limitations.map((x,i)=>(i+1)+". "+x));
-    lines.push("","This report reflects only the HTML source supplied for local inspection.");
-    const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
-    const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="marketlatch-html-inspection-report.txt";
-    document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
   }
   function validateHtmlFile(file){
     if(!file)return "Choose an HTML file first.";
@@ -94,36 +121,28 @@
       if(!result.ok){if(result.fallback)revealHtmlFallback(result.message,"warning");else showStatus(urlStatus,result.message,"warning");return;}
       renderLiveEvidence(result);
       if(result.isHtml&&result.html&&!result.htmlTruncated){
-        try{
-          const localReport=window.MarketLatchHtmlInspector.inspect(result.html,validation.url);
-          localReport.sourceLabel="Readable live response HTML";
-          renderHtmlReport(localReport);
-        }catch(_){
-          showStatus(urlStatus,"The live response was received, but its HTML could not be parsed for local inspection. You can paste or upload the source below.","warning");
-        }
+        try{const localReport=window.MarketLatchHtmlInspector.inspect(result.html,validation.url);localReport.sourceLabel="Readable live response HTML";renderHtmlReport(localReport);}
+        catch(_){showStatus(urlStatus,"The live response was received, but its HTML could not be parsed for local inspection. You can paste or upload the source below.","warning");}
       }
       const isRedirect=result.status>=300&&result.status<400;
       const message=isRedirect?"The browser exposed an HTTP redirect response (HTTP "+result.status+"). The tool stopped at the redirect instead of following it; the destination may not be visible to browser JavaScript.":result.responseOk?(result.isHtml&&result.html&&!result.htmlTruncated?"The browser received a readable HTTP response. Its HTML was inspected locally; source-level findings are shown below.":"The browser received a readable HTTP response. Response details are shown below."):"The browser received a readable HTTP error response (HTTP "+result.status+"). This is server response evidence, not by itself a complete SEO diagnosis.";
       showStatus(urlStatus,message,result.responseOk?"info":"warning");
       if(result.htmlTruncated||result.htmlUnreadable)revealHtmlFallback(result.note||"The HTML body could not be fully read. Continue with HTML Inspection.","warning");
       else if(!result.isHtml)showStatus(urlStatus,message+" The response is not HTML, so HTML-based checks are unavailable.","warning");
-    }catch(_){revealHtmlFallback("The live check could not be completed in this browser. This may be caused by a browser/network restriction. It is not an SEO failure. Continue with HTML Inspection.","warning");}
+    }catch(_){revealHtmlFallback("The live check could not be completed in this browser. This may be caused by a browser/network restriction. It is not an SEO failure.","warning");}
     finally{if(activeRequest===requestController){activeRequest=null;setBusy(false);}}
   });
   clearButton.addEventListener("click",()=>{if(activeRequest){activeRequest.abort();activeRequest=null;}urlInput.value="";hideStatus(urlStatus);liveEvidence.replaceChildren();liveEvidence.hidden=true;htmlPanel.classList.remove("fallback-highlight");setBusy(false);urlInput.focus();});
   htmlForm.addEventListener("submit",async(event)=>{
     event.preventDefault();hideStatus(htmlStatus);
     try{
-      let source="";
-      const file=fileInput.files&&fileInput.files[0];
-      if(file){
-        const fileError=validateHtmlFile(file);if(fileError)throw new Error(fileError);
-        source=await file.text();
-      }else source=htmlInput.value;
+      let source="";const file=fileInput.files&&fileInput.files[0];
+      if(file){const fileError=validateHtmlFile(file);if(fileError)throw new Error(fileError);source=await file.text();}else source=htmlInput.value;
       if(!source.trim())throw new Error("Paste HTML or choose an HTML file first.");
       const baseValidation=urlInput.value.trim()?window.MarketLatchLiveChecker.validateUrl(urlInput.value):null;
       const baseUrl=baseValidation&&baseValidation.ok?baseValidation.url:null;
       const report=window.MarketLatchHtmlInspector.inspect(source,baseUrl);
+      report.sourceLabel=file?"Uploaded HTML file · local browser inspection":"Pasted HTML source · local browser inspection";
       renderHtmlReport(report);
       showStatus(htmlStatus,"HTML inspection complete. "+report.findings.length+" checks were assessed from the supplied source. The source stayed in your browser.","info");
     }catch(error){showStatus(htmlStatus,error&&error.message?error.message:"The HTML source could not be inspected.","warning");}
