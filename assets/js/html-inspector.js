@@ -85,8 +85,8 @@
       canonicalValues.length ? canonicalValues.join(" | ") : "No canonical link with href found",
       canonicalNodes.length === 0 ? "No canonical link was found in the supplied HTML. Confirm whether one is intended for this page." : canonicalNodes.length > 1 ? "More than one canonical link was found. Review for conflicting declarations." : "One canonical link was found. This tool cannot determine whether search engines accept or select it."));
     if (canonicalValues.length && baseUrl) {
-      try { new URL(canonicalValues[0], baseUrl); }
-      catch (_) { findings.push(finding("canonical-url", "Canonical URL syntax", "ISSUE", canonicalValues[0], "The canonical href could not be resolved as a URL against the supplied page URL.")); }
+      try { const canonicalUrl = new URL(canonicalValues[0], baseUrl); if (!/^https?:$/.test(canonicalUrl.protocol)) throw new Error("Unsupported canonical scheme"); }
+      catch (_) { findings.push(finding("canonical-url", "Canonical URL syntax", "ISSUE", canonicalValues[0], "The canonical href is not a valid HTTP or HTTPS URL against the supplied page URL.")); }
     }
 
     const robots = Array.from(doc.querySelectorAll('meta[name="robots" i], meta[name="googlebot" i]'))
