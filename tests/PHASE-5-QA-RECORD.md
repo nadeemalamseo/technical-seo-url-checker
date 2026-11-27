@@ -75,7 +75,7 @@ These require an actual browser session and must not be represented as passed:
 - [x] Updated the live evidence wording for zero-byte HTML responses to “HTML response type detected; no HTML body bytes read.” User retested `https://httpbin.org/status/404` on the updated preview; screenshot confirms HTTP 404, zero HTML bytes, and the corrected wording.
 - [x] User tested `https://httpbin.org/html` in Microsoft Edge; the browser displayed the corrected readable-response message and automatically inspected the HTML locally, confirming the readable-HTML path in a second browser engine.
 - [x] User tested `https://httpbin.org/status/404` in Microsoft Edge; checker displayed HTTP 404 and correctly described it as server-response evidence rather than a complete SEO diagnosis.
-- [ ] Confirm redirect handling in Microsoft Edge.
+- [x] User tested `https://httpbin.org/redirect/1` in Microsoft Edge; checker detected the redirect, stopped without following it, explained that the cross-origin destination was not exposed, and marked the target NOT CHECKED.
 
 ## Current QA conclusion
 
