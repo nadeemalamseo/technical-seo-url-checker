@@ -76,7 +76,7 @@
     if(!file)return "Choose an HTML file first.";
     const name=file.name.toLowerCase();
     if(!/\.html?$/.test(name))return "Only .html and .htm files are supported.";
-    if(file.type && !/^(text\/html|application\/xhtml\+xml)$/i.test(file.type))return "The selected file's MIME type is not recognized as HTML.";
+    if(file.type && !/^(text\/html|application\/xhtml\+xml|application\/octet-stream)$/i.test(file.type))return "The selected file's MIME type is not recognized as HTML.";
     if(file.size===0)return "The selected HTML file is empty.";
     if(file.size>window.MarketLatchHtmlInspector.limits.maxSourceBytes)return "The selected file exceeds the 2 MiB limit.";
     return "";
