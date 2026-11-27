@@ -103,7 +103,7 @@
         }
       }
       const isRedirect=result.status>=300&&result.status<400;
-      const message=isRedirect?"The browser exposed an HTTP redirect response (HTTP "+result.status+"). The tool stopped at the redirect instead of following it; the destination may not be visible to browser JavaScript.":result.responseOk?"The browser received a readable HTTP response. Response details are shown below. Run HTML Inspection separately for source-level findings.":"The browser received a readable HTTP error response (HTTP "+result.status+"). This is server response evidence, not by itself a complete SEO diagnosis.";
+      const message=isRedirect?"The browser exposed an HTTP redirect response (HTTP "+result.status+"). The tool stopped at the redirect instead of following it; the destination may not be visible to browser JavaScript.":result.responseOk?(result.isHtml&&result.html&&!result.htmlTruncated?"The browser received a readable HTTP response. Its HTML was inspected locally; source-level findings are shown below.":"The browser received a readable HTTP response. Response details are shown below."):"The browser received a readable HTTP error response (HTTP "+result.status+"). This is server response evidence, not by itself a complete SEO diagnosis.";
       showStatus(urlStatus,message,result.responseOk?"info":"warning");
       if(result.htmlTruncated||result.htmlUnreadable)revealHtmlFallback(result.note||"The HTML body could not be fully read. Continue with HTML Inspection.","warning");
       else if(!result.isHtml)showStatus(urlStatus,message+" The response is not HTML, so HTML-based checks are unavailable.","warning");
