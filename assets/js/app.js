@@ -42,7 +42,7 @@
   function renderHtmlReport(report){
     htmlResults.replaceChildren();htmlResults.hidden=false;
     const heading=document.createElement("h3");heading.className="evidence-title";heading.textContent="HTML inspection findings";
-    const intro=document.createElement("p");intro.className="evidence-description";intro.textContent=report.title+" · "+report.sourceBytes.toLocaleString()+" source bytes · "+(report.sourceLabel||"Supplied HTML source")+" · Parsed locally in this browser.";
+    const intro=document.createElement("p");intro.className="evidence-description";intro.textContent=report.title+" · "+report.sourceBytes.toLocaleString()+" source bytes · "+(report.sourceLabel||"Supplied HTML source")+" · Page URL: "+report.pageUrl+" · Parsed locally in this browser.";
     const list=document.createElement("div");list.className="finding-list";
     report.findings.forEach(item=>{
       const card=document.createElement("article");card.className="finding-card";
@@ -64,7 +64,7 @@
     htmlResults.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
   }
   function downloadTextReport(report){
-    const lines=["MARKETLATCH — TECHNICAL SEO URL CHECKER","LOCAL HTML INSPECTION REPORT","", "Document: "+report.title,"Source size: "+report.sourceBytes+" bytes","Generated: "+new Date().toISOString(),"","FINDINGS"];
+    const lines=["MARKETLATCH — TECHNICAL SEO URL CHECKER","LOCAL HTML INSPECTION REPORT","", "Document: "+report.title,"Page URL: "+report.pageUrl,"Source size: "+report.sourceBytes+" bytes","Generated: "+new Date().toISOString(),"","FINDINGS"];
     report.findings.forEach(item=>lines.push("", "["+item.status+"] "+item.label,"Evidence: "+item.evidence,"Assessment: "+item.explanation));
     lines.push("","LIMITATIONS",...report.limitations.map((x,i)=>(i+1)+". "+x));
     lines.push("","This report reflects only the HTML source supplied for local inspection.");
@@ -83,7 +83,7 @@
   }
 
   urlForm.addEventListener("submit",async(event)=>{
-    event.preventDefault();hideStatus(urlStatus);hideStatus(htmlStatus);liveEvidence.replaceChildren();liveEvidence.hidden=true;htmlPanel.classList.remove("fallback-highlight");
+    event.preventDefault();hideStatus(urlStatus);hideStatus(htmlStatus);liveEvidence.replaceChildren();liveEvidence.hidden=true;htmlResults.replaceChildren();htmlResults.hidden=true;["pass","review","issue","not-checked"].forEach(key=>document.querySelector("#count-"+key).textContent="—");htmlPanel.classList.remove("fallback-highlight");
     const validation=window.MarketLatchLiveChecker.validateUrl(urlInput.value);
     if(!validation.ok){showStatus(urlStatus,validation.message,"warning");urlInput.focus();return;}
     urlInput.value=validation.url;setBusy(true);
