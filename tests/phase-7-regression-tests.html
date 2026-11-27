@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase 7 HTML Inspector Regression Tests</title>
+  <style>
+    body{font:16px/1.5 system-ui,sans-serif;max-width:850px;margin:40px auto;padding:0 20px;color:#10233d}
+    h1{font-size:1.6rem}.summary{padding:14px;border-radius:8px;background:#eef5fb}
+    li{padding:7px 0;border-bottom:1px solid #e5ebf1}.pass{color:#087443}.fail{color:#b42318}
+    code{background:#f1f4f7;padding:2px 5px;border-radius:4px}
+  </style>
+  <script src="../assets/js/html-inspector.js" defer></script>
+  <script defer>
+    window.addEventListener("DOMContentLoaded", () => {
+      const output = document.querySelector("#results");
+      const summary = document.querySelector("#summary");
+      const results = [];
+      const base = "https://example.com/page/";
+      const makeHtml = (canonical, robots) => `<!doctype html><html lang="en"><head>
+        <title>Regression test page</title><meta name="description" content="A test description">
+        <meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8">
+        ${canonical}<meta name="robots" content="${robots}">
+        </head><body><h1>Test heading</h1><a href="/about">About</a></body></html>`;
+      const run = (name, fn) => {
+        try { fn(); results.push({name,ok:true}); }
+        catch (error) { results.push({name,ok:false,error:error.message}); }
+      };
+      const inspect = (canonical, robots="index,follow") =>
+        window.MarketLatchHtmlInspector.inspect(makeHtml(canonical, robots), base);
+      const byId = (report,id) => report.findings.find(item => item.id===id);
+      run("Exactly 13 findings with a valid canonical URL", () => {
+        const report=inspect('<link rel="canonical" href="https://example.com/page/">');
+        if(report.findings.length!==13) throw new Error("Expected 13 findings, got "+report.findings.length);
+        if(byId(report,"canonical").status!=="PASS") throw new Error("Valid canonical should PASS");
+      });
+      run("Invalid canonical scheme stays inside the canonical finding", () => {
+        const report=inspect('<link rel="canonical" href="javascript:alert(1)">');
+        const canonical=byId(report,"canonical");
+        if(report.findings.length!==13) throw new Error("Expected 13 findings, got "+report.findings.length);
+        if(canonical.status!=="ISSUE") throw new Error("Invalid scheme should be ISSUE");
+        if(report.findings.some(item=>item.id==="canonical-url")) throw new Error("Unexpected extra canonical-url finding");
+        if(!/invalid HTTP\/HTTPS URL syntax/.test(canonical.evidence)) throw new Error("Canonical evidence does not explain syntax issue");
+      });
+      run("Relative canonical URL resolves against the page URL", () => {
+        const report=inspect('<link rel="canonical" href="/preferred/">');
+        if(byId(report,"canonical").status!=="PASS") throw new Error("Valid relative canonical should PASS");
+        if(report.findings.length!==13) throw new Error("Expected 13 findings");
+      });
+      run("Duplicate canonical declarations remain one finding", () => {
+        const report=inspect('<link rel="canonical" href="/one/"><link rel="canonical" href="/two/">');
+        if(report.findings.length!==13) throw new Error("Expected 13 findings");
+        if(byId(report,"canonical").status!=="ISSUE") throw new Error("Multiple canonical declarations should be ISSUE");
+      });
+      run("Robots none is detected as ISSUE", () => {
+        const report=inspect('<link rel="canonical" href="/page/">',"none");
+        if(byId(report,"robots-meta").status!=="ISSUE") throw new Error("none should be ISSUE");
+        if(!/noindex and nofollow/.test(byId(report,"robots-meta").explanation)) throw new Error("none meaning not explained");
+      });
+      run("Case-insensitive and comma-separated noindex/none tokens are detected", () => {
+        for (const value of ["NONE","NoIndex, NoFollow","index, NONE","nofollow, noindex"]) {
+          const report=inspect('<link rel="canonical" href="/page/">',value);
+          if(byId(report,"robots-meta").status!=="ISSUE") throw new Error(value+" should be ISSUE");
+        }
+      });
+      run("Googlebot none is detected", () => {
+        const html=makeHtml('<link rel="canonical" href="/page/">',"index,follow")
+          .replace('<meta name="robots" content="index,follow">','<meta name="googlebot" content="none">');
+        const report=window.MarketLatchHtmlInspector.inspect(html,base);
+        if(byId(report,"robots-meta").status!=="ISSUE") throw new Error("googlebot none should be ISSUE");
+        if(report.findings.length!==13) throw new Error("Expected 13 findings");
+      });
+      run("The word none inside another token is not a false positive", () => {
+        const report=inspect('<link rel="canonical" href="/page/">',"index,follow,notnone");
+        if(byId(report,"robots-meta").status!=="PASS") throw new Error("notnone must not trigger noindex");
+      });
+      run("Existing noindex detection remains intact", () => {
+        const report=inspect('<link rel="canonical" href="/page/">',"NoIndex");
+        if(byId(report,"robots-meta").status!=="ISSUE") throw new Error("noindex should remain ISSUE");
+      });
+      const passed=results.filter(item=>item.ok).length;
+      summary.textContent=passed+" / "+results.length+" regression tests passed.";
+      summary.className="summary "+(passed===results.length?"pass":"fail");
+      results.forEach(item=>{
+        const li=document.createElement("li");
+        li.className=item.ok?"pass":"fail";
+        li.textContent=(item.ok?"PASS — ":"FAIL — ")+item.name+(item.error?": "+item.error:"");
+        output.append(li);
+      });
+    });
+  </script>
+</head>
+<body>
+  <h1>Phase 7 — HTML Inspector Regression Tests</h1>
+  <p>Browser-native regression checks for canonical finding count/syntax and robots meta directive handling. Tests use the same HTML inspector script as the application.</p>
+  <p id="summary" class="summary">Running tests…</p>
+  <ol id="results"></ol>
+</body>
+</html>
