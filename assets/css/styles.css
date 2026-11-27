@@ -175,3 +175,15 @@ input::placeholder, textarea::placeholder { color: #7a8b9b; opacity: 1; }
   width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%;
   background: var(--green); box-shadow: 0 0 0 4px rgba(24,195,126,.14);
 }
+
+/* Live response evidence, rendered with text nodes only. */
+.live-evidence { margin: 0 0 20px; padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: #fbfdfe; }
+.evidence-title { margin: 0; color: var(--navy); font-size: 1.08rem; }
+.evidence-description, .evidence-note { margin: 5px 0 13px; color: var(--muted); font-size: .88rem; }
+.evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 14px 0 0; }
+.evidence-item { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.evidence-item dt { color: var(--muted); font-size: .78rem; font-weight: 750; }
+.evidence-item dd { margin: 4px 0 0; color: var(--navy); font-size: .9rem; font-weight: 700; overflow-wrap: anywhere; }
+.evidence-note { margin: 13px 0 0; }
+.fallback-highlight { border-color: #55bad3; box-shadow: 0 0 0 4px rgba(79,216,255,.16), var(--shadow); }
+@media (max-width: 520px) { .evidence-grid { grid-template-columns: 1fr; } }
