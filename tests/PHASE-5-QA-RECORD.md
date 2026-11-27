@@ -124,3 +124,45 @@ This implementation uses the browser's native print dialog. It is a **Save as PD
 **Branded PDF visual QA: passed for the user-supplied Chrome and Edge exports, including populated custom identity fields and the long-name test.** The user reports consistent output in both browsers. Empty identity fields, extreme URL/evidence lengths and screen-reader behavior remain unverified and must not be claimed as passed.
 
 No merge, publication or deployment was performed. The `main` branch remains the production source.
+
+
+## Phase 7 — P1 feature-audit fixes
+
+Date: 2026-11-28  
+Implementation branch: `work/browser-rebuild-phase-1`
+
+### Approved scope
+The user approved fixing both P1 findings from `docs/PHASE-7-FEATURE-TO-INTENT-AUDIT.md`, adding regression tests, and keeping all changes on the development branch. No changes to `main` or production are authorized.
+
+### Code changes
+- [x] Canonical URL syntax validation is now folded into the existing `canonical` finding. Invalid/non-HTTP(S) canonical URLs change that finding to ISSUE and append explanatory evidence; no extra `canonical-url` finding is emitted.
+- [x] The core findings array therefore remains at 13 for canonical syntax cases.
+- [x] Robots directive detection now treats both `noindex` and `none` as ISSUE tokens, case-insensitively and at comma/whitespace token boundaries.
+- [x] The explanation states that `none` means noindex and nofollow.
+- [x] Existing noindex detection is preserved.
+- [x] Added browser-native regression suite at `tests/phase-7-regression-tests.html`.
+
+### Regression cases included
+- Valid absolute canonical URL.
+- Invalid `javascript:` canonical URL.
+- Valid relative canonical URL.
+- Duplicate canonical declarations.
+- Robots `none`.
+- Case-insensitive and comma-separated noindex/none directives.
+- Googlebot `none`.
+- No false positive for `notnone`.
+- Existing noindex detection.
+
+### Verification status
+- [x] Source changes committed to development branch.
+- [x] Regression test page committed and references the same production inspector script.
+- [ ] Run browser regression page and confirm all tests pass.
+- [ ] Re-run the 972-byte baseline HTML fixture in the application and confirm exactly 13 findings.
+- [ ] Confirm invalid canonical URL is represented inside Canonical link, with no 14th finding.
+- [ ] Confirm `robots content="none"` is ISSUE in the app and branded PDF.
+- [ ] Confirm existing noindex, duplicate canonical, and valid canonical cases remain correct.
+- [ ] Confirm Chrome and Edge browser behavior after the changes.
+
+**Current status: implementation committed; real-browser regression verification pending.** Do not claim the fixes are fully QA-passed until the user runs the regression page and application tests.
+
+No merge, publication, deployment, cPanel upload, WordPress change, sitemap change, or `main` branch modification was performed.
