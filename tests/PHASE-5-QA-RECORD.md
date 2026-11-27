@@ -64,7 +64,8 @@ These require an actual browser session and must not be represented as passed:
 - [x] Screenshot and TXT report confirm readable live HTML was automatically passed to the local inspector and 13 source-level checks were generated.
 - [x] Corrected the status message that incorrectly said to run HTML Inspection separately when live HTML had already been inspected automatically.
 - [ ] Re-test the corrected live-response status wording in the preview.
-- [ ] Test redirecting, non-HTML and HTTP error-response sites.
+- [x] User tested `https://httpbin.org/redirect/1`; the browser returned an opaque redirect, and the checker stopped without following it or inventing a destination.
+- [ ] Test non-HTML and HTTP error-response sites.
 - [ ] Confirm behavior across at least two browser engines.
 
 ## Current QA conclusion
