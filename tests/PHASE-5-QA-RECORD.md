@@ -73,7 +73,8 @@ These require an actual browser session and must not be represented as passed:
 - [x] User tested `https://httpbin.org/json`; browser received a readable HTTP response and the checker correctly identified that the response was not HTML, without running HTML-only checks.
 - [x] User tested `https://httpbin.org/status/404`; checker reported HTTP 404, no redirect, `text/html; charset=utf-8`, zero HTML bytes read, and no fabricated page-level findings. The result is treated as an HTTP response observation, not a site-wide SEO failure.
 - [x] Updated the live evidence wording for zero-byte HTML responses to “HTML response type detected; no HTML body bytes read.” User retested `https://httpbin.org/status/404` on the updated preview; screenshot confirms HTTP 404, zero HTML bytes, and the corrected wording.
-- [ ] Confirm behavior across at least two browser engines for readable HTML, HTTP errors and redirects. User supplied a Microsoft Edge screenshot showing the preview loads and a blocked cross-origin MarketLatch URL triggers the expected CORS/network restriction fallback without being labelled an SEO failure.
+- [x] User tested `https://httpbin.org/html` in Microsoft Edge; the browser displayed the corrected readable-response message and automatically inspected the HTML locally, confirming the readable-HTML path in a second browser engine.
+- [ ] Confirm behavior across at least two browser engines for HTTP errors and redirects.
 
 ## Current QA conclusion
 
