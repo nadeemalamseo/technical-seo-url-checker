@@ -58,7 +58,6 @@ These require an actual browser session and must not be represented as passed:
 - [x] User supplied an iPhone screenshot; mobile layout issue confirmed: explanatory limitation cards remained in two narrow columns and caused excessive text wrapping. CSS updated to stack these cards in one column on phone widths.
 - [x] User retested the updated iPhone preview and confirmed the mobile layout is good.
 - [x] User confirmed keyboard Tab navigation reaches the URL field, Analyze URL, Clear, HTML source field, file chooser and HTML buttons in a logical order, with visible focus indicators.
-- [ ] Verify screen-reader announcements.
 - [x] User tested `https://example.com/`; browser access restriction was reported without being labelled an SEO failure, and the page automatically scrolled to the HTML Inspection panel.
 - [x] User confirmed that after a browser-blocked URL triggers automatic fallback, keyboard focus moves to the HTML source field.
 - [x] User confirmed visible keyboard focus moves between interactive controls during Tab navigation.
@@ -80,7 +79,7 @@ These require an actual browser session and must not be represented as passed:
 ## Current QA conclusion
 
 **Code-level QA: passed for the checks listed above.**  
-**Real-browser QA: in progress.** File upload, HTML paste, corrected empty-H1 classification, TXT report export and mobile layout are confirmed by the user. Automatic fallback scrolling is confirmed for a browser-blocked URL. Keyboard focus, redirect, non-HTML and HTTP 404 response cases are confirmed by the user. The 404 result exposed a wording issue where “HTML received” conflicts with zero bytes read. Keyboard focus, corrected live-response status wording retest, broader accessibility and second-browser checks remain pending. Mobile layout and corrected empty-H1 on-screen result were confirmed by the user.  
+**Real-browser QA: substantially complete; screen-reader announcements remain unverified.** File upload, HTML paste, corrected empty-H1 classification, TXT report export, mobile layout, live HTML, browser-blocked fallback, automatic fallback keyboard focus, keyboard Tab navigation, visible focus, Enter and Space activation are confirmed by the user. Chrome and Microsoft Edge have both been tested for readable HTML, HTTP 404 and redirect handling. The zero-byte HTML evidence wording was corrected and retested. Screen-reader announcements have not been tested and must not be claimed as passed.  
 **CI: no status checks were returned for the inspected development commits; CI is not claimed as passed.**
 
 No merge, publication or deployment was performed. The `main` branch remains the production source.
