@@ -138,13 +138,22 @@
         method: "GET",
         mode: "cors",
         credentials: "omit",
-        redirect: "follow",
+        redirect: "manual",
         cache: "no-store",
         referrerPolicy: "no-referrer",
         signal: controller.signal
       });
 
-      if (response.type === "opaque" || response.type === "opaqueredirect") {
+      if (response.type === "opaqueredirect") {
+        return {
+          ok: false,
+          kind: "redirect_not_exposed",
+          message: "The page returned a redirect, but this browser does not expose the cross-origin redirect destination. The tool stopped without following it. Continue with HTML Inspection; the redirect target will be NOT CHECKED.",
+          fallback: true,
+          redirectObserved: true
+        };
+      }
+      if (response.type === "opaque") {
         return {
           ok: false,
           kind: "opaque_response",
@@ -162,7 +171,8 @@
         status: response.status,
         statusText: response.statusText || "",
         responseOk: response.ok,
-        redirected: Boolean(response.redirected),
+        redirected: Boolean(response.redirected) || (response.status >= 300 && response.status < 400),
+        redirectLocation: response.headers.get("location"),
         contentType: response.headers.get("content-type") || "Not provided",
         contentLengthHeader: response.headers.get("content-length"),
         bytesRead: body.bytesRead,
@@ -172,7 +182,7 @@
         htmlUnreadable: Boolean(body.unreadable),
         fallback: false,
         limitations: [
-          "The browser exposes the final response URL and whether a redirect occurred, but not the complete intermediate redirect chain.",
+          "Redirects are not followed. The browser may expose a redirect status and Location header for same-origin responses; cross-origin redirect destinations are generally hidden.",
           "Response headers are limited to headers the remote server makes readable through CORS.",
           "This request does not establish Google's indexing decision or rendered view."
         ]
