@@ -41,9 +41,12 @@
       if(activeRequest!==requestController)return;
       if(!result.ok){if(result.fallback)revealHtmlFallback(result.message,"warning");else showStatus(urlStatus,result.message,"warning");return;}
       renderLiveEvidence(result);
-      const message=result.responseOk
-        ?"The browser received a readable HTTP response. The response details are shown below. HTML SEO analysis is not part of this phase yet."
-        :"The browser received a readable HTTP error response (HTTP "+result.status+"). This is server response evidence, not by itself a complete SEO diagnosis.";
+      const isRedirect=result.status>=300&&result.status<400;
+      const message=isRedirect
+        ?"The browser exposed an HTTP redirect response (HTTP "+result.status+"). The tool stopped at the redirect instead of following it; the destination may not be visible to browser JavaScript."
+        :result.responseOk
+          ?"The browser received a readable HTTP response. The response details are shown below. HTML SEO analysis is not part of this phase yet."
+          :"The browser received a readable HTTP error response (HTTP "+result.status+"). This is server response evidence, not by itself a complete SEO diagnosis.";
       showStatus(urlStatus,message,result.responseOk?"info":"warning");
       if(result.htmlTruncated||result.htmlUnreadable)revealHtmlFallback(result.note||"The HTML body could not be fully read by the browser. Continue with HTML Inspection.","warning");
       else if(!result.isHtml)showStatus(urlStatus,message+" The response is not HTML, so HTML-based checks are unavailable.","warning");
