@@ -1,0 +1,142 @@
+(() => {
+  "use strict";
+
+  const MAX_SOURCE_BYTES = 2 * 1024 * 1024;
+  const encoder = new TextEncoder();
+
+  function finding(id, label, status, evidence, explanation) {
+    return { id, label, status, evidence, explanation };
+  }
+
+  function inspect(source, baseUrl) {
+    if (typeof source !== "string" || !source.trim()) {
+      throw new Error("The supplied HTML is empty. Paste or select a non-empty HTML document.");
+    }
+    const bytes = encoder.encode(source).byteLength;
+    if (bytes > MAX_SOURCE_BYTES) {
+      throw new Error("The HTML source exceeds the 2 MiB limit. Reduce the file size and try again.");
+    }
+    if (!/<(?:!doctype\s+html|html\b|head\b|body\b)/i.test(source)) {
+      throw new Error("The supplied text does not look like an HTML document. Check that you copied the page source, not visible page text.");
+    }
+
+    const doc = new DOMParser().parseFromString(source, "text/html");
+    const findings = [];
+    const title = (doc.querySelector("title")?.textContent || "").trim();
+    findings.push(finding("title", "Page title", !title ? "ISSUE" : title.length > 60 ? "REVIEW" : "PASS",
+      title ? title + " (" + title.length + " characters)" : "No title element or title text found",
+      !title ? "Add a descriptive title element to the supplied HTML." : title.length > 60 ? "The title is relatively long. Review how it may be displayed; there is no universal character limit." : "A non-empty title element is present in the supplied source."));
+
+    const description = (doc.querySelector('meta[name="description" i]')?.getAttribute("content") || "").trim();
+    findings.push(finding("description", "Meta description", !description ? "ISSUE" : description.length > 160 ? "REVIEW" : "PASS",
+      description ? description + " (" + description.length + " characters)" : "No non-empty meta description found",
+      !description ? "Add a concise, page-specific meta description." : description.length > 160 ? "Review the length and clarity. Search engines may generate a different snippet; 160 characters is not a fixed limit." : "A non-empty meta description is present in the supplied source."));
+
+    const h1s = Array.from(doc.querySelectorAll("h1"));
+    findings.push(finding("h1", "H1 heading", h1s.length === 0 ? "ISSUE" : h1s.length > 1 ? "REVIEW" : "PASS",
+      h1s.length ? h1s.map(x => (x.textContent || "").trim()).filter(Boolean).join(" | ") + " (" + h1s.length + " found)" : "No H1 element found",
+      h1s.length === 0 ? "No H1 was found in this source. Check that the page has a clear main heading." : h1s.length > 1 ? "Multiple H1 elements were found. This is not automatically a ranking penalty; review whether they represent a clear page structure." : "One H1 element was found."));
+
+    const lang = (doc.documentElement.getAttribute("lang") || "").trim();
+    findings.push(finding("language", "HTML language", lang ? "PASS" : "REVIEW",
+      lang || "The html element has no lang attribute",
+      lang ? "A language value is declared. Confirm it matches the primary language of the page." : "Consider declaring the document language on the html element for accessibility and language identification."));
+
+    const viewport = doc.querySelector('meta[name="viewport" i]')?.getAttribute("content") || "";
+    findings.push(finding("viewport", "Viewport meta", viewport.trim() ? "PASS" : "REVIEW",
+      viewport.trim() || "No viewport meta element found",
+      viewport.trim() ? "A viewport declaration is present in the supplied source." : "A viewport declaration is commonly needed for responsive mobile rendering."));
+
+    const charsetMeta = doc.querySelector("meta[charset]");
+    const httpEquiv = doc.querySelector('meta[http-equiv="content-type" i]');
+    const charset = charsetMeta?.getAttribute("charset") || httpEquiv?.getAttribute("content") || "";
+    findings.push(finding("charset", "Character encoding", charset ? "PASS" : "REVIEW",
+      charset || "No charset declaration found in the HTML",
+      charset ? "A character encoding declaration is present." : "Consider declaring UTF-8 near the start of the document head. The actual HTTP response encoding cannot be confirmed from this source."));
+
+    const canonicalNodes = Array.from(doc.querySelectorAll('link[rel~="canonical" i]'));
+    const canonicalValues = canonicalNodes.map(n => n.getAttribute("href") || "").filter(Boolean);
+    findings.push(finding("canonical", "Canonical link", canonicalNodes.length === 0 ? "REVIEW" : canonicalNodes.length > 1 ? "ISSUE" : "PASS",
+      canonicalValues.length ? canonicalValues.join(" | ") : "No canonical link with href found",
+      canonicalNodes.length === 0 ? "No canonical link was found in the supplied HTML. Confirm whether one is intended for this page." : canonicalNodes.length > 1 ? "More than one canonical link was found. Review for conflicting declarations." : "One canonical link was found. This tool cannot determine whether search engines accept or select it."));
+    if (canonicalValues.length && baseUrl) {
+      try { new URL(canonicalValues[0], baseUrl); }
+      catch (_) { findings.push(finding("canonical-url", "Canonical URL syntax", "ISSUE", canonicalValues[0], "The canonical href could not be resolved as a URL against the supplied page URL.")); }
+    }
+
+    const robots = Array.from(doc.querySelectorAll('meta[name="robots" i], meta[name="googlebot" i]'))
+      .map(n => ({ name: n.getAttribute("name"), content: (n.getAttribute("content") || "").trim() }));
+    const noindex = robots.some(x => /(?:^|[,\s])noindex(?:$|[,\s])/i.test(x.content));
+    findings.push(finding("robots-meta", "Meta robots directives", noindex ? "ISSUE" : robots.length ? "PASS" : "REVIEW",
+      robots.length ? robots.map(x => x.name + ": " + x.content).join(" | ") : "No robots/googlebot meta directive found",
+      noindex ? "A noindex directive appears in the supplied HTML. Confirm that this is intentional." : robots.length ? "Robots meta directives are present without a detected noindex token. HTTP X-Robots-Tag headers are not visible in supplied HTML." : "No robots meta directive was found. This does not establish the server's robots headers or robots.txt rules."));
+
+    const images = Array.from(doc.querySelectorAll("img"));
+    const missingAlt = images.filter(img => !img.hasAttribute("alt"));
+    findings.push(finding("image-alt", "Image alt attributes", images.length === 0 ? "NOT CHECKED" : missingAlt.length ? "ISSUE" : "PASS",
+      images.length === 0 ? "No img elements found" : images.length + " image elements; " + missingAlt.length + " missing alt attribute(s)",
+      images.length === 0 ? "No img elements were found in this source, so image alt coverage was not checked." : missingAlt.length ? "Some images have no alt attribute. Add meaningful alternatives where the image conveys information; use empty alt for decorative images." : "Every img element has an alt attribute. The quality and accuracy of alt text still require human review."));
+
+    const headingNodes = Array.from(doc.querySelectorAll("h1,h2,h3,h4,h5,h6"));
+    let skipped = [];
+    let previous = 0;
+    for (const node of headingNodes) {
+      const level = Number(node.tagName.slice(1));
+      if (previous && level > previous + 1) skipped.push("H" + previous + " to H" + level);
+      previous = level;
+    }
+    findings.push(finding("heading-outline", "Heading outline", skipped.length ? "REVIEW" : headingNodes.length ? "PASS" : "NOT CHECKED",
+      headingNodes.length ? headingNodes.length + " heading elements" + (skipped.length ? "; level jumps: " + skipped.join(", ") : "") : "No heading elements found",
+      !headingNodes.length ? "No heading elements were found to assess." : skipped.length ? "Heading levels skip one or more levels. Review the outline for logical structure; a level jump is not automatically an SEO error." : "No heading-level jumps were detected in document order."));
+
+    const links = Array.from(doc.querySelectorAll("a[href]"));
+    let internal = 0, external = 0, unclassified = 0;
+    if (baseUrl) {
+      let base;
+      try { base = new URL(baseUrl); } catch (_) { base = null; }
+      for (const link of links) {
+        try {
+          const u = new URL(link.getAttribute("href"), base || "https://example.invalid/");
+          if (!/^https?:$/.test(u.protocol)) { unclassified++; continue; }
+          if (base && u.origin === base.origin) internal++; else if (base) external++; else unclassified++;
+        } catch (_) { unclassified++; }
+      }
+    }
+    findings.push(finding("links", "Links in supplied HTML", links.length ? "PASS" : "REVIEW",
+      links.length ? links.length + " anchor links with href" + (baseUrl ? "; " + internal + " same-origin, " + external + " external, " + unclassified + " unclassified" : "") : "No anchor links with href found",
+      links.length ? (baseUrl ? "Counts are based on the supplied page URL and href values. Link destinations have not been requested or tested." : "Anchor links were found. Provide a page URL to classify same-origin and external links.") : "No anchor links with href were found in the supplied source."));
+
+    const ogTitle = doc.querySelector('meta[property="og:title" i]')?.getAttribute("content")?.trim() || "";
+    const ogDescription = doc.querySelector('meta[property="og:description" i]')?.getAttribute("content")?.trim() || "";
+    findings.push(finding("open-graph", "Open Graph basics", ogTitle && ogDescription ? "PASS" : "REVIEW",
+      "og:title: " + (ogTitle || "missing") + " | og:description: " + (ogDescription || "missing"),
+      ogTitle && ogDescription ? "Both basic Open Graph title and description values are present." : "Review social sharing metadata; this check looks only for og:title and og:description."));
+
+    const jsonLd = Array.from(doc.querySelectorAll('script[type="application/ld+json" i]'));
+    let invalidJsonLd = 0;
+    for (const script of jsonLd) {
+      try { JSON.parse(script.textContent || ""); } catch (_) { invalidJsonLd++; }
+    }
+    findings.push(finding("jsonld", "JSON-LD syntax", !jsonLd.length ? "REVIEW" : invalidJsonLd ? "ISSUE" : "PASS",
+      jsonLd.length ? jsonLd.length + " JSON-LD block(s); " + invalidJsonLd + " invalid JSON block(s)" : "No JSON-LD script block found",
+      !jsonLd.length ? "No JSON-LD block was found. Structured data may use another format, and its absence is not automatically an SEO error." : invalidJsonLd ? "One or more JSON-LD blocks could not be parsed as JSON. Review syntax." : "JSON-LD blocks parsed as JSON. This does not validate schema types, properties, eligibility or Google rich-result requirements."));
+
+    return {
+      sourceBytes: bytes,
+      title: title || "Untitled document",
+      findings,
+      limitations: [
+        "This report describes only the HTML source supplied by the user; it may differ from the live server response or browser-rendered DOM.",
+        "No supplied HTML is uploaded or transmitted. Scripts and embedded resources are not executed or fetched.",
+        "HTTP status, response headers, redirects, robots.txt, JavaScript-rendered content, Google-selected canonical and indexing status are not verified.",
+        "Character-count guidance is heuristic, not a fixed Google limit. No ranking score or prediction is generated.",
+        "JSON-LD syntax parsing is not full Schema.org or Google structured-data validation."
+      ]
+    };
+  }
+
+  window.MarketLatchHtmlInspector = Object.freeze({
+    inspect,
+    limits: Object.freeze({ maxSourceBytes: MAX_SOURCE_BYTES })
+  });
+})();
