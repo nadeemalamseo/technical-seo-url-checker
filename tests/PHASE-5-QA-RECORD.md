@@ -66,13 +66,14 @@ These require an actual browser session and must not be represented as passed:
 - [ ] Re-test the corrected live-response status wording in the preview.
 - [x] User tested `https://httpbin.org/redirect/1`; the browser returned an opaque redirect, and the checker stopped without following it or inventing a destination.
 - [x] User tested `https://httpbin.org/json`; browser received a readable HTTP response and the checker correctly identified that the response was not HTML, without running HTML-only checks.
-- [ ] Test HTTP error-response sites.
+- [x] User tested `https://httpbin.org/status/404`; checker reported HTTP 404, no redirect, `text/html; charset=utf-8`, zero HTML bytes read, and no fabricated page-level findings. The result is treated as an HTTP response observation, not a site-wide SEO failure.
+- [ ] Review wording: the interface currently says “HTML received” despite reporting zero HTML bytes; clarify that the response was labelled HTML but no body bytes were read.
 - [ ] Confirm behavior across at least two browser engines.
 
 ## Current QA conclusion
 
 **Code-level QA: passed for the checks listed above.**  
-**Real-browser QA: in progress.** File upload, HTML paste, corrected empty-H1 classification, TXT report export and mobile layout are confirmed by the user. Automatic fallback scrolling is confirmed for a browser-blocked URL. Keyboard focus, redirect/non-HTML/HTTP error cases, broader accessibility and second-browser checks remain pending. Mobile layout and corrected empty-H1 on-screen result were confirmed by the user.  
+**Real-browser QA: in progress.** File upload, HTML paste, corrected empty-H1 classification, TXT report export and mobile layout are confirmed by the user. Automatic fallback scrolling is confirmed for a browser-blocked URL. Keyboard focus, redirect, non-HTML and HTTP 404 response cases are confirmed by the user. The 404 result exposed a wording issue where “HTML received” conflicts with zero bytes read. Keyboard focus, corrected live-response status wording retest, broader accessibility and second-browser checks remain pending. Mobile layout and corrected empty-H1 on-screen result were confirmed by the user.  
 **CI: no status checks were returned for the inspected development commits; CI is not claimed as passed.**
 
 No merge, publication or deployment was performed. The `main` branch remains the production source.
