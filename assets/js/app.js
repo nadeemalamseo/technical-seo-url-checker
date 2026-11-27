@@ -34,8 +34,11 @@
     const validation=window.MarketLatchLiveChecker.validateUrl(urlInput.value);
     if(!validation.ok){showStatus(urlStatus,validation.message,"warning");urlInput.focus();return;}
     urlInput.value=validation.url;setBusy(true);
+    const requestController=new AbortController();
+    activeRequest=requestController;
     try{
-      const result=await window.MarketLatchLiveChecker.check(validation.url);
+      const result=await window.MarketLatchLiveChecker.check(validation.url,{signal:requestController.signal});
+      if(activeRequest!==requestController)return;
       if(!result.ok){if(result.fallback)revealHtmlFallback(result.message,"warning");else showStatus(urlStatus,result.message,"warning");return;}
       renderLiveEvidence(result);
       const message=result.responseOk
@@ -45,9 +48,9 @@
       if(result.htmlTruncated||result.htmlUnreadable)revealHtmlFallback(result.note||"The HTML body could not be fully read by the browser. Continue with HTML Inspection.","warning");
       else if(!result.isHtml)showStatus(urlStatus,message+" The response is not HTML, so HTML-based checks are unavailable.","warning");
     }catch(_){revealHtmlFallback("The live check could not be completed in this browser. This may be caused by a browser/network restriction. It is not an SEO failure. Continue with HTML Inspection.","warning");}
-    finally{setBusy(false);}
+    finally{if(activeRequest===requestController){activeRequest=null;setBusy(false);}}
   });
-  clearButton.addEventListener("click",()=>{urlInput.value="";hideStatus(urlStatus);liveEvidence.replaceChildren();liveEvidence.hidden=true;htmlPanel.classList.remove("fallback-highlight");setBusy(false);urlInput.focus();});
+  clearButton.addEventListener("click",()=>{if(activeRequest){activeRequest.abort();activeRequest=null;}urlInput.value="";hideStatus(urlStatus);liveEvidence.replaceChildren();liveEvidence.hidden=true;htmlPanel.classList.remove("fallback-highlight");setBusy(false);urlInput.focus();});
   htmlForm.addEventListener("submit",(event)=>{
     event.preventDefault();
     if(!htmlInput.value.trim()&&!fileInput.files.length){showStatus(htmlStatus,"Paste HTML or choose an HTML file first.","warning");htmlInput.focus();return;}
