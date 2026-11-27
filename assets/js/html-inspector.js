@@ -112,16 +112,21 @@
       images.length === 0 ? "No img elements were found in this source, so image alt coverage was not checked." : missingAlt.length ? "Some images have no alt attribute. Add meaningful alternatives where the image conveys information; use empty alt for decorative images." : "Every img element has an alt attribute. The quality and accuracy of alt text still require human review."));
 
     const headingNodes = Array.from(doc.querySelectorAll("h1,h2,h3,h4,h5,h6"));
+    const headingCounts = { H1: 0, H2: 0, H3: 0, H4: 0, H5: 0, H6: 0 };
     let skipped = [];
     let previous = 0;
     for (const node of headingNodes) {
       const level = Number(node.tagName.slice(1));
+      headingCounts["H" + level]++;
       if (previous && level > previous + 1) skipped.push("H" + previous + " to H" + level);
       previous = level;
     }
+    const headingBreakdown = Object.entries(headingCounts)
+      .map(([level, count]) => level + ": " + count)
+      .join(" | ");
     findings.push(finding("heading-outline", "Heading outline", skipped.length ? "REVIEW" : headingNodes.length ? "PASS" : "NOT CHECKED",
-      headingNodes.length ? headingNodes.length + " heading elements" + (skipped.length ? "; level jumps: " + skipped.join(", ") : "") : "No heading elements found",
-      !headingNodes.length ? "No heading elements were found to assess." : skipped.length ? "Heading levels skip one or more levels. Review the outline for logical structure; a level jump is not automatically an SEO error." : "No heading-level jumps were detected in document order."));
+      headingNodes.length ? headingNodes.length + " total headings; " + headingBreakdown + (skipped.length ? "; level jumps: " + skipped.join(", ") : "") : "No heading elements found; " + headingBreakdown,
+      !headingNodes.length ? "No heading elements were found to assess." : skipped.length ? "Heading levels skip one or more levels. Review the outline for logical structure; a level jump is not automatically an SEO error." : "Heading counts by level are shown above. No heading-level jumps were detected in document order."));
 
     const links = Array.from(doc.querySelectorAll("a[href]"));
     let internal = 0, external = 0, unclassified = 0;
