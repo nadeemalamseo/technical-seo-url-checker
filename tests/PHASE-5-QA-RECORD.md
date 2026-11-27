@@ -83,3 +83,41 @@ These require an actual browser session and must not be represented as passed:
 **CI: no status checks were returned for the inspected development commits; CI is not claimed as passed.**
 
 No merge, publication or deployment was performed. The `main` branch remains the production source.
+
+
+## Phase 6 — Branded client-ready PDF report implementation
+
+Date: 2026-11-28  
+Implementation branch: `work/browser-rebuild-phase-1`  
+Implementation plan: `docs/BRANDED-PDF-REPORT-IMPLEMENTATION-PLAN.md`
+
+### Approved design decisions
+- [x] Replace TXT export with a branded client-ready report workflow.
+- [x] Provide optional custom Client / business name and Service provider name fields.
+- [x] Keep MarketLatch identified as the tool publisher; provider identity is entered separately.
+- [x] Generate the report locally using the browser's native print-to-PDF workflow; no external PDF service, backend, API or library added.
+- [x] Preserve existing findings and exact status labels; no overall SEO score added.
+- [x] Add target URL, generation timestamp, analysis method, source size, finding totals, evidence, explanations, limitations and MarketLatch attribution.
+- [x] Add a clear source-level inspection disclaimer.
+- [x] Use textContent for report data and user-entered names.
+- [x] Keep client/provider names in page memory only; no persistence or transmission code added.
+- [x] Keep all changes on the development branch; no production deployment.
+
+### Implementation status
+- [x] TXT download control replaced by “Save branded PDF”.
+- [x] Client and service-provider name fields added to generated report view.
+- [x] Report print layout and A4 page styling added.
+- [x] Browser print dialog guidance added; users must select “Save as PDF”.
+- [ ] Real-browser print-to-PDF output verified.
+- [ ] Chrome PDF output inspected.
+- [ ] Edge PDF output inspected.
+- [ ] Long names, long URLs and long evidence checked for clipping/overflow.
+- [ ] Multi-page pagination and finding-card page breaks verified.
+- [ ] Empty identity fields and populated identity fields verified in exported PDF.
+- [ ] Screen-reader behavior for report identity fields verified.
+
+### Important export wording
+This implementation uses the browser's native print dialog. It is a **Save as PDF** workflow, not a silent/direct PDF file download. The user chooses the PDF destination in the print dialog.
+
+### QA status
+The Phase 5 QA observations above describe the previous TXT-export implementation and prior user browser tests. They do not verify the new PDF/print workflow. The new report feature remains **implemented but not browser-QA approved** until the outstanding checks above are completed.
