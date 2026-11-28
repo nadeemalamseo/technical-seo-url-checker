@@ -259,3 +259,17 @@ Date: 2026-11-28
 - [ ] Verify no trailing blank page, no clipped cards, and footer remains attached to report content.
 
 **Status: second targeted print-flow correction committed; PDF QA remains pending.**
+
+
+### Follow-up: remove website hero/header from client PDF
+
+Date: 2026-11-28
+
+- [x] Reviewed the latest user PDF: 3 pages, no blank pages.
+- [x] Confirmed report content begins on page 1, but the public tool's site header and hero/title are also printed above the client report.
+- [x] Added print-only `display:none` for the site header, hero section and skip link. Report section remains the only main content printed.
+- [ ] User to export and inspect a fresh Chrome PDF: report should begin at the top of page 1, with no website header or hero.
+- [ ] Confirm no blank first/last page and footer remains with report content.
+- [ ] Repeat in Edge after Chrome passes.
+
+**Status: site-chrome removal committed; final PDF visual verification pending.**
