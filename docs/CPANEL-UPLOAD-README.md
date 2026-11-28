@@ -19,25 +19,33 @@ public_html/free-seo-tools/technical-seo-url-checker/
 Separate sitemap:
 public_html/free-seo-tools-sitemap.xml
 
-## Before upload — protect existing files
+## Before upload — use a staging directory and protect existing files
 
-1. Sign in to cPanel and open File Manager.
-2. Open public_html.
-3. Inspect whether free-seo-tools/ already exists. Back it up before merging. Do not replace an existing index.php, index.html, other tools or unrelated files without reviewing them.
-4. Inspect wp-content/plugins/. Confirm there is no existing marketlatch-tool-reviews/ folder before extracting the new plugin.
-5. Do not replace WordPress core files, themes, other plugins, the root .htaccess, robots.txt, or Rank Math sitemap files.
+1. Open cPanel File Manager and go to the account home directory (the directory that contains `public_html`).
+2. Create a temporary directory beside `public_html`, for example `.marketlatch-release-staging`. Do **not** create this directory inside the public web root.
+3. Upload the ZIP into that staging directory and extract it there. Do not extract the ZIP directly into `public_html`.
+4. Before copying anything into the live site, back up and inspect these exact destinations:
+   - `public_html/free-seo-tools/` in its entirety, including any existing `index.php`, `index.html`, other tools or unrelated files.
+   - `public_html/free-seo-tools-sitemap.xml`, if it already exists.
+   - `public_html/wp-content/plugins/marketlatch-tool-reviews/`, if it already exists.
+5. Compare every staged file against the destination. Copy only the listed package files. Never overwrite a different existing file without comparing it and retaining a restorable backup.
+6. Do not replace WordPress core files, themes, other plugins, the root `.htaccess`, `robots.txt`, or Rank Math sitemap files.
 
-## Upload and extract
+## Copy the static checker files
 
-1. Upload the ZIP package into public_html/.
-2. Select the ZIP and choose Extract.
-3. Set the extraction destination to public_html/ — not the tool's final subdirectory.
-4. Confirm the relevant structure:
+After the staging comparison and backup are complete, copy the following paths individually:
+
+- `free-seo-tools/technical-seo-url-checker/` into `public_html/free-seo-tools/technical-seo-url-checker/`.
+- `free-seo-tools/index.php` is an optional WordPress parent-directory bridge, not required for the child checker. Do not copy it to production until the exact bridge has been tested on a staging clone with the same Apache/DirectoryIndex and WordPress rewrite behavior. If no suitable staging environment exists, leave this file in the staging extraction and do not install it yet.
+- `free-seo-tools-sitemap.xml` into `public_html/free-seo-tools-sitemap.xml` only after backing up and checking any existing file with that exact name.
+
+Do not copy the WordPress review plugin yet. The checker works without it; the review panel will explain that the review service is not connected. Keep the plugin staged until the Privacy Policy step below is complete.
+
+Expected static paths after copying:
 
 ~~~text
 public_html/
 ├── free-seo-tools/
-│   ├── index.php
 │   └── technical-seo-url-checker/
 │       ├── index.html
 │       └── assets/
@@ -48,26 +56,22 @@ public_html/
 │               ├── live-checker.js
 │               ├── motion.js
 │               └── reviews.js
-├── free-seo-tools-sitemap.xml
-└── wp-content/
-    └── plugins/
-        └── marketlatch-tool-reviews/
-            └── marketlatch-tool-reviews.php
+└── free-seo-tools-sitemap.xml
 ~~~
 
-The ZIP includes the named static-tool files, companion review plugin file, parent front controller, separate sitemap, upload instructions, and a ready-to-review Privacy Policy addendum. It does not replace WordPress core, any existing plugin, theme, the root .htaccess, robots.txt or Rank Math's sitemap.
+The ZIP also contains the optional parent bridge, the WordPress review plugin, upload instructions and a proposed Privacy Policy addendum. It does not replace WordPress core, themes, existing plugins, the root `.htaccess`, `robots.txt` or Rank Math sitemaps.
 
-## Activate the companion review plugin
+## Privacy Policy and plugin installation — required order
 
-The review form is included in the static page, but it needs WordPress to store submissions. The plugin file is copied into the WordPress plugin directory by the package; extraction does not activate it automatically.
+1. Review `PRIVACY-POLICY-REVIEW-ADDENDUM.md` against your actual hosting, logging, backup and privacy practices.
+2. Decide and publish the retention approach in the existing MarketLatch Privacy Policy. The current plugin does not automatically delete review records on a time schedule; administrators must delete records when they are no longer required or following a verified request. Do not publish a shorter retention promise unless the site implements it.
+3. Copy the plugin file from the staging directory into `public_html/wp-content/plugins/marketlatch-tool-reviews/` after backing up any existing plugin directory.
+4. Keep the plugin inactive until the Privacy Policy wording is published and a staging/controlled test environment is ready.
+5. Activate the plugin only in that staging/controlled test environment first.
+6. Verify the Tool Reviews menu and test Administrator-versus-Editor permissions, pending submissions, approval/rejection, review averages and dynamic schema.
+7. Do not activate the production plugin or accept genuine public reviews until those tests pass and the Privacy Policy is published.
 
-1. Open the MarketLatch WordPress Dashboard.
-2. Go to Plugins → Installed Plugins.
-3. Find MarketLatch Tool Reviews.
-4. Click Activate.
-5. Confirm that a Tool Reviews menu appears in the WordPress Dashboard.
-
-This plugin creates a private moderation content type and a public REST endpoint for this one tool. It does not create a public review archive or add a WordPress page.
+Uploading the static checker while keeping the plugin staged/inactive does not enable review submission storage. When the review endpoint is unavailable, the review form remains hidden and the core checker stays usable.
 
 ## How reviews work
 
@@ -79,35 +83,29 @@ This plugin creates a private moderation content type and a public REST endpoint
 - Only published tool-user reviews count toward the visible average and dynamic SoftwareApplication review schema.
 - Developer / QA feedback is displayed in a separate labelled section and never enters the user average or review schema.
 - If there are no approved user reviews, the page says it is not rated yet and emits no SoftwareApplication rating schema.
-- The form does not ask for an email address. It stores a display name, feedback, reviewer type and (for tool users) rating in WordPress. A temporary HMAC-hashed network identifier is used for an anti-spam rate limit for up to one hour; the raw IP address is not saved by this plugin.
-- The form uses a same-site request check, honeypot field, minimum completion time and a five-submission-per-hour per-network rate limit. These are basic anti-spam controls, not a CAPTCHA or guarantee against all abuse.
+- The form does not ask for an email address. It stores a display name, feedback, reviewer type and (for tool users) rating in WordPress. A temporary HMAC-derived identifier and counter are used for rate limiting; the plugin does not intentionally store the raw IP address in the review record or rate-limit key.
+- The form uses a complete same-origin request check (scheme, hostname and effective port), a honeypot, strict JSON field validation, a serialized five-submission-per-hour rate limit keyed to the server's REMOTE_ADDR value, and manual moderation. It does not rely on a client-supplied completion timestamp. Visitors behind the same reverse proxy or shared gateway may share a rate-limit allowance. These are basic anti-spam controls, not a CAPTCHA or a guarantee against all abuse.
 
-Privacy policy release task: before activating the plugin, review the included PRIVACY-POLICY-REVIEW-ADDENDUM.md, adapt it to your actual hosting and privacy practices, and add the approved wording to the existing MarketLatch Privacy Policy. The addendum describes review submissions, display names, ratings, moderation/publication and the temporary hashed rate-limiting identifier. Do not activate the plugin until this policy update is published.
+Privacy policy release task: before activating the plugin, review the included `PRIVACY-POLICY-REVIEW-ADDENDUM.md`, adapt it to your actual hosting, server-log, backup and privacy practices, decide the retention approach, and publish the approved wording in the existing MarketLatch Privacy Policy. The current plugin does not automatically delete old reviews; do not promise automatic deletion or a fixed retention period unless the implementation supports it.
 
 ## Parent /free-seo-tools/ path — no thin directory page
 
 No published or draft WordPress page with the slug free-seo-tools was found in the connected page inventory when this package was prepared.
 
-The included free-seo-tools/index.php passes a direct request for /free-seo-tools/ to WordPress. This reserves the URL for a future normal WordPress page. Until you create that page, the parent URL will be handled by WordPress (normally as a 404); the child tool URL works independently because it has its own index.html.
+The included free-seo-tools/index.php is intended to pass a direct request for /free-seo-tools/ to WordPress while the physical directory contains static child tools. Its behavior depends on your hosting Apache/DirectoryIndex and WordPress rewrite configuration and has not been demonstrated on your hosting account. Treat it as optional until tested on a staging clone. The child tool has its own index.html and does not depend on the parent bridge.
 
-When you later create the free-seo-tools page in WordPress, publish it with the intended indexing setting. A parent page's noindex directive does not automatically apply to child tool URLs. The individual tool remains self-canonical and index,follow.
+When you later create the free-seo-tools page in WordPress, verify the parent path and child URL together in staging before installing the bridge. A parent page's noindex directive does not automatically apply to child tool URLs. The individual tool remains self-canonical and index,follow.
 
-## First checks after extraction and activation
+## First checks after static checker upload (plugin still inactive)
 
-1. Open https://marketlatch.com/free-seo-tools/technical-seo-url-checker/
-2. Confirm the MarketLatch page loads with CSS, all five JavaScript files and the review section.
-3. Confirm the page source has:
-   - Canonical: https://marketlatch.com/free-seo-tools/technical-seo-url-checker/
-   - og:url: the same production URL
-   - Robots meta: index,follow
-4. Open this public REST endpoint in a browser:
-   https://marketlatch.com/wp-json/marketlatch/v1/tool-reviews/technical-seo-url-checker
-   It should return JSON with a summary and empty review arrays before the first approved submissions.
-5. Submit a genuine test entry only if you have actually used or helped test the tool. It should appear as Pending in Tool Reviews.
-6. Approve it from WordPress only after checking the role and content. Confirm it appears in the correct public section. A developer/QA note must not change the star average.
-7. Test one HTML-source inspection, report findings and Save as PDF.
-8. Test a live URL knowing browser CORS restrictions may prevent some external websites from being read. This is an expected tool limitation, not necessarily a server failure.
-9. After at least one genuine user review is approved, use Google's Rich Results Test against the live URL and inspect rendered HTML to see whether the dynamic SoftwareApplication JSON-LD is processed.
+1. Open `https://marketlatch.com/free-seo-tools/technical-seo-url-checker/`.
+2. Confirm the page loads with its stylesheet and all five JavaScript assets.
+3. Confirm the canonical and `og:url` match the production URL and that robots metadata is `index,follow`.
+4. Confirm the static checker remains usable with the review plugin inactive. The review form should stay hidden and the review panel should explain that the review service is not connected.
+5. Test live URL input, local HTML paste, HTML file selection, the 2 MiB source boundary, Clear controls and Save as PDF.
+6. Test a live URL knowing browser CORS, DNS, TLS and network restrictions may prevent some external websites from being read. This is not automatically an SEO failure.
+
+After the Privacy Policy update has been published, copy and activate the plugin in a staging or controlled test environment. Test the REST endpoint, valid and invalid submissions, request-size enforcement, origin scheme/host/port checks, pending state, Administrator-versus-Editor permissions, approval/rejection, rating-average recalculation, developer-feedback separation and dynamic SoftwareApplication JSON-LD. Do not accept genuine public submissions until those tests pass.
 
 ## Structured data and review integrity
 
@@ -135,7 +133,7 @@ This package does not add a sitemap reference to robots.txt or the Rank Math sit
 
 ## Rollback
 
-Before extraction, keep backups of any existing public_html/free-seo-tools/ and wp-content/plugins/marketlatch-tool-reviews/ directories. To roll back this tool, remove only the tool's directory and the package-created free-seo-tools-sitemap.xml. Deactivate and remove only the MarketLatch Tool Reviews plugin if you are also rolling back the review system. Do not remove the entire free-seo-tools directory if it contains other tools or the front controller required by a future directory page.
+Before copying staged files, keep backups of any existing public_html/free-seo-tools/, public_html/free-seo-tools-sitemap.xml and wp-content/plugins/marketlatch-tool-reviews/ paths. To roll back this tool, remove only the tool's directory and the package-created free-seo-tools-sitemap.xml. Deactivate and remove only the MarketLatch Tool Reviews plugin if you are also rolling back the review system. Do not remove the entire free-seo-tools directory if it contains other tools or the front controller required by a future directory page.
 
 ## Release boundaries
 

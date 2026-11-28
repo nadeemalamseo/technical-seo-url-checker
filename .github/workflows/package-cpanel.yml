@@ -13,6 +13,7 @@ on:
       - "deployment/**"
       - "docs/CPANEL-UPLOAD-README.md"
       - "docs/PRIVACY-POLICY-REVIEW-ADDENDUM.md"
+      - "tests/**"
       - ".github/workflows/package-cpanel.yml"
   workflow_dispatch:
 
@@ -37,6 +38,12 @@ jobs:
         run: |
           php -l wordpress-plugin/marketlatch-tool-reviews/marketlatch-tool-reviews.php
           php -l deployment/free-seo-tools/index.php
+
+      - name: Run release remediation regression tests
+        run: |
+          for file in assets/js/*.js; do node --check "$file"; done
+          node tests/url-validation-node.test.js
+          python tests/release-remediation-static.test.py
 
       - name: Validate production copy and build ZIP
         shell: bash
@@ -173,6 +180,16 @@ jobs:
           assert "'developer_qa'" in plugin_text and "'tool_user'" in plugin_text
           assert "self::build_software_schema( $user_reviews, $summary )" in plugin_text
           assert "does not add to the public user star average" in plugin_text
+          assert "'capability_type'     => array( 'mltr_review', 'mltr_reviews' )" in plugin_text
+          assert "register_activation_hook( __FILE__" in plugin_text
+          assert "$origin_scheme !== $site_scheme" in plugin_text
+          assert plugin_text.index("strlen( $raw_body ) > self::MAX_BODY_BYTES") < plugin_text.index("json_decode( $raw_body, true )")
+          assert "posts_per_page'         => -1" not in plugin_text
+          assert "form_started_at" not in production_html
+          assert '<form id="url-form" method="post" action="" novalidate hidden>' in production_html
+          assert '<form id="html-form" method="post" action="" novalidate hidden>' in production_html
+          assert '<form id="tool-review-form" class="tool-review-form" method="post" action="" hidden>' in production_html
+          assert "form.hidden = true;" in (root / "assets" / "js" / "reviews.js").read_text(encoding="utf-8")
 
           # Create a separate sitemap for static tools only. Rank Math's sitemap is not part of this package.
           sitemap = ET.Element(

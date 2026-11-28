@@ -63,19 +63,35 @@
     const safeSource = neutralizeRemoteResources(source);
     const doc = new DOMParser().parseFromString(safeSource, "text/html");
     const findings = [];
-    const title = Array.from(doc.querySelectorAll("title"))
-      .map(node => (node.textContent || "").trim())
-      .find(Boolean) || "";
-    findings.push(finding("title", "Page title", !title ? "ISSUE" : title.length > 60 ? "REVIEW" : "PASS",
-      title ? title + " (" + title.length + " characters)" : "No title element or title text found",
-      !title ? "Add a descriptive title element to the supplied HTML." : title.length > 60 ? "The title is relatively long. Review how it may be displayed; there is no universal character limit." : "A non-empty title element is present in the supplied source."));
+    const titleNodes = Array.from(doc.querySelectorAll("title"));
+    const titleValues = titleNodes.map(node => (node.textContent || "").replace(/\s+/g, " ").trim()).filter(Boolean);
+    const title = titleValues[0] || "";
+    const duplicateTitle = titleNodes.length > 1;
+    const titleStatus = !title ? "ISSUE" : duplicateTitle || title.length > 60 ? "REVIEW" : "PASS";
+    const titleEvidence = title ? title + " (" + title.length + " characters; " + titleNodes.length + " title element(s))" : "No title element or title text found";
+    const titleExplanation = !title
+      ? "Add a descriptive title element to the supplied HTML."
+      : duplicateTitle
+        ? "Multiple title elements were found. Keep one clear, page-specific title; browsers and search systems may interpret duplicate declarations inconsistently."
+        : title.length > 60
+          ? "The title is relatively long. Review how it may be displayed; there is no universal character limit."
+          : "One non-empty title element is present in the supplied source.";
+    findings.push(finding("title", "Page title", titleStatus, titleEvidence, titleExplanation));
 
-    const description = Array.from(doc.querySelectorAll('meta[name="description" i]'))
-      .map(node => (node.getAttribute("content") || "").trim())
-      .find(Boolean) || "";
-    findings.push(finding("description", "Meta description", !description ? "ISSUE" : description.length > 160 ? "REVIEW" : "PASS",
-      description ? description + " (" + description.length + " characters)" : "No non-empty meta description found",
-      !description ? "Add a concise, page-specific meta description." : description.length > 160 ? "Review the length and clarity. Search engines may generate a different snippet; 160 characters is not a fixed limit." : "A non-empty meta description is present in the supplied source."));
+    const descriptionNodes = Array.from(doc.querySelectorAll('meta[name="description" i]'));
+    const descriptionValues = descriptionNodes.map(node => (node.getAttribute("content") || "").replace(/\s+/g, " ").trim()).filter(Boolean);
+    const description = descriptionValues[0] || "";
+    const duplicateDescription = descriptionNodes.length > 1;
+    const descriptionStatus = !description ? "ISSUE" : duplicateDescription || description.length > 160 ? "REVIEW" : "PASS";
+    const descriptionEvidence = description ? description + " (" + description.length + " characters; " + descriptionNodes.length + " description element(s))" : "No non-empty meta description found";
+    const descriptionExplanation = !description
+      ? "Add a concise, page-specific meta description."
+      : duplicateDescription
+        ? "Multiple meta description elements were found. Keep one accurate, page-specific description to avoid conflicting declarations."
+        : description.length > 160
+          ? "Review the length and clarity. Search engines may generate a different snippet; 160 characters is not a fixed limit."
+          : "One non-empty meta description is present in the supplied source.";
+    findings.push(finding("description", "Meta description", descriptionStatus, descriptionEvidence, descriptionExplanation));
 
     const h1s = Array.from(doc.querySelectorAll("h1"));
     const h1Texts = h1s.map(node => (node.textContent || "").replace(/\s+/g, " ").trim());
@@ -145,19 +161,37 @@
     findings.push(canonicalFinding);
 
     const robots = Array.from(doc.querySelectorAll('meta[name="robots" i], meta[name="googlebot" i]'))
-      .map(node => ({ name: node.getAttribute("name"), content: (node.getAttribute("content") || "").trim() }));
+      .map(node => ({ name: (node.getAttribute("name") || "").toLowerCase(), content: (node.getAttribute("content") || "").trim() }));
     const hasNoindexDirective = robots.some(item => /(?:^|[,\s])(?:noindex|none)(?:$|[,\s])/i.test(item.content));
     const hasUsableDirective = robots.some(item => Boolean(item.content));
-    findings.push(finding("robots-meta", "Meta robots directives",
-      hasNoindexDirective ? "ISSUE" : hasUsableDirective ? "PASS" : "REVIEW",
+    const groupedRobots = new Map();
+    robots.forEach(item => {
+      const tokens = (groupedRobots.get(item.name) || []).concat(item.content.toLowerCase().split(/[\s,]+/).filter(Boolean));
+      groupedRobots.set(item.name, tokens);
+    });
+    let contradictoryRobots = false;
+    groupedRobots.forEach(tokens => {
+      const unique = new Set(tokens);
+      if ((unique.has("noindex") || unique.has("none")) && (unique.has("index") || unique.has("all"))) contradictoryRobots = true;
+      if ((unique.has("nofollow") || unique.has("none")) && (unique.has("follow") || unique.has("all"))) contradictoryRobots = true;
+    });
+    const robotsNameCounts = new Map();
+    robots.forEach(item => robotsNameCounts.set(item.name, (robotsNameCounts.get(item.name) || 0) + 1));
+    const duplicateRobots = Array.from(robotsNameCounts.values()).some(count => count > 1);
+    const robotsStatus = hasNoindexDirective ? "ISSUE" : contradictoryRobots || duplicateRobots ? "REVIEW" : hasUsableDirective ? "PASS" : "REVIEW";
+    findings.push(finding("robots-meta", "Meta robots directives", robotsStatus,
       robots.length ? robots.map(item => item.name + ": " + (item.content || "(empty directive)")).join(" | ") : "No robots/googlebot meta directive found",
       hasNoindexDirective
         ? "A noindex or none directive appears in the supplied HTML. The none value means noindex and nofollow. Confirm that this is intentional."
-        : hasUsableDirective
-          ? "Non-empty robots meta directives are present without a detected noindex or none token. HTTP X-Robots-Tag headers are not visible in supplied HTML."
-          : robots.length
-            ? "Robots meta elements are present, but their content is empty. Add an intentional directive or remove the empty elements; this check cannot infer server headers."
-            : "No robots meta directive was found. This does not establish the server's robots headers or robots.txt rules."));
+        : contradictoryRobots
+          ? "Directives for the same crawler name contain contradictory index/noindex or follow/nofollow instructions. Review and consolidate them."
+          : duplicateRobots
+            ? "Multiple robots meta elements use the same crawler name. Review for redundant or conflicting declarations and keep one clear directive per crawler."
+            : hasUsableDirective
+              ? "Non-empty robots meta directives are present without a detected noindex or none token. HTTP X-Robots-Tag headers are not visible in supplied HTML."
+              : robots.length
+                ? "Robots meta elements are present, but their content is empty. Add an intentional directive or remove the empty elements; this check cannot infer server headers."
+                : "No robots meta directive was found. This does not establish the server's robots headers or robots.txt rules."));
 
     const images = Array.from(doc.querySelectorAll("img"));
     const missingAlt = images.filter(img => !img.hasAttribute("alt"));

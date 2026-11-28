@@ -140,6 +140,12 @@
     </div>
   </section>
 
+  <noscript>
+    <div class="container" role="status">
+      <p class="privacy-note"><strong>JavaScript is required.</strong> The checker and review forms stay hidden when JavaScript is unavailable so entered URLs or HTML source cannot be submitted accidentally by the browser.</p>
+    </div>
+  </noscript>
+
   <main id="main-content" class="container">
     <section class="panel" aria-labelledby="live-heading">
       <div class="panel-heading">
@@ -149,7 +155,7 @@
         </div>
         <span class="step-label">Primary method</span>
       </div>
-      <form id="url-form" novalidate>
+      <form id="url-form" method="post" action="" novalidate hidden>
         <label class="field-label" for="target-url">Page URL</label>
         <div class="url-row">
           <input id="target-url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/page/" aria-describedby="url-help" required>
@@ -185,7 +191,7 @@
         </ol>
         <p><strong>Beginner tip:</strong> Copy the source from the page you want to audit—not the browser's address bar or the visible webpage text. You can also save the source as an HTML file and use <strong>Choose HTML file</strong>.</p>
       </div>
-      <form id="html-form" novalidate>
+      <form id="html-form" method="post" action="" novalidate hidden>
         <label class="field-label" for="html-source">Paste HTML source</label>
         <textarea id="html-source" name="html" spellcheck="false" placeholder="Paste the page source here (maximum 2 MiB)." aria-describedby="html-help"></textarea>
         <div class="file-row">
@@ -365,7 +371,7 @@
           <h3>Help us improve the tool</h3>
           <p>Submissions are reviewed by MarketLatch before publication. Please share specific, honest feedback based on your own use or testing.</p>
         </div>
-        <form id="tool-review-form" class="tool-review-form">
+        <form id="tool-review-form" class="tool-review-form" method="post" action="" hidden>
           <div class="review-form-grid">
             <div class="review-field">
               <label for="reviewer-name">Display name</label>
@@ -407,11 +413,10 @@
             <label for="review-company-website">Leave this field empty</label>
             <input id="review-company-website" name="company_website" type="text" tabindex="-1" autocomplete="off">
           </div>
-          <input type="hidden" name="form_started_at" value="">
 
           <div class="review-submit-row">
             <button id="review-submit" class="btn btn-primary" type="submit">Submit for moderation</button>
-            <p class="review-privacy-note">No email address is requested. Your display name, feedback and (for tool users) rating are stored in MarketLatch WordPress until reviewed. A temporary hashed network identifier is used for spam rate-limiting for up to one hour. Read our <a href="https://marketlatch.com/privacy-policy/">Privacy Policy</a>.</p>
+            <p class="review-privacy-note">No email address is requested. Your display name, feedback and (for tool users) rating are stored in MarketLatch WordPress until reviewed. A temporary HMAC-derived network identifier is used for a five-submission-per-hour rate limit. Requests may share a limit when they use the same network gateway. Read our <a href="https://marketlatch.com/privacy-policy/">Privacy Policy</a>.</p>
           </div>
           <p id="review-form-status" class="review-form-status" role="status" aria-live="polite" hidden></p>
         </form>

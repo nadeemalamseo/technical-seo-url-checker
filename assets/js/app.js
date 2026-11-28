@@ -151,4 +151,7 @@
   });
   fileInput.addEventListener("change",()=>{const file=fileInput.files&&fileInput.files[0];fileName.textContent=file?file.name:"No file selected";hideStatus(htmlStatus);if(file){const error=validateHtmlFile(file);if(error)showStatus(htmlStatus,error,"warning");}});
   clearHtmlButton.addEventListener("click",()=>{htmlInput.value="";fileInput.value="";fileName.textContent="No file selected";hideStatus(htmlStatus);htmlResults.replaceChildren();htmlResults.hidden=true;["pass","review","issue","not-checked"].forEach(key=>document.querySelector("#count-"+key).textContent="—");htmlInput.focus();});
+  // Fail closed: forms stay hidden unless all core event handlers initialize.
+  urlForm.hidden = false;
+  htmlForm.hidden = false;
 })();

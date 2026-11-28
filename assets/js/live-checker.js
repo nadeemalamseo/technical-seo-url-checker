@@ -9,12 +9,71 @@
     if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part))) return false;
     const octets = parts.map(Number);
     if (octets.some((part) => part < 0 || part > 255)) return false;
-    const [a, b] = octets;
+    const [a, b, c] = octets;
     return a === 0 || a === 10 || a === 127 || a >= 224 ||
       (a === 169 && b === 254) ||
       (a === 172 && b >= 16 && b <= 31) ||
       (a === 192 && b === 168) ||
-      (a === 100 && b >= 64 && b <= 127);
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 192 && b === 0 && c === 0) ||
+      (a === 192 && b === 0 && c === 2) ||
+      (a === 192 && b === 88 && c === 99) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      (a === 198 && b === 51 && c === 100) ||
+      (a === 203 && b === 0 && c === 113);
+  }
+
+  function parseIpv6Groups(address) {
+    const value = address.toLowerCase();
+    if (!/^[0-9a-f:]+$/.test(value) || value.includes(":::")) return null;
+    const doubleColon = value.indexOf("::");
+    if (doubleColon !== -1 && value.indexOf("::", doubleColon + 2) !== -1) return null;
+
+    const parseSide = (side) => {
+      if (!side) return [];
+      const parts = side.split(":");
+      if (parts.some((part) => !/^[0-9a-f]{1,4}$/.test(part))) return null;
+      return parts.map((part) => parseInt(part, 16));
+    };
+
+    if (doubleColon === -1) {
+      const groups = parseSide(value);
+      return groups && groups.length === 8 ? groups : null;
+    }
+
+    const left = parseSide(value.slice(0, doubleColon));
+    const right = parseSide(value.slice(doubleColon + 2));
+    if (!left || !right || left.length + right.length >= 8) return null;
+    return [...left, ...Array(8 - left.length - right.length).fill(0), ...right];
+  }
+
+  function isPrivateIpv6(hostname) {
+    const address = hostname.replace(/^\[|\]$/g, "");
+    const groups = parseIpv6Groups(address);
+    if (!groups) return false;
+
+    const allZero = groups.every((part) => part === 0);
+    const loopback = groups.slice(0, 7).every((part) => part === 0) && groups[7] === 1;
+    if (allZero || loopback) return true;
+
+    // IPv4-mapped and deprecated IPv4-compatible IPv6 literals use the
+    // same rejection rules as their embedded IPv4 address.
+    const firstFiveZero = groups.slice(0, 5).every((part) => part === 0);
+    const mapped = firstFiveZero && groups[5] === 0xffff;
+    const compatible = groups.slice(0, 6).every((part) => part === 0);
+    if (mapped || compatible) {
+      const high = groups[6];
+      const low = groups[7];
+      const embeddedIpv4 = [high >> 8, high & 255, low >> 8, low & 255].join(".");
+      return isPrivateIpv4(embeddedIpv4);
+    }
+
+    // Unique-local, link-local, multicast and documentation ranges are not
+    // accepted as public destinations by this browser-side validator.
+    return (groups[0] & 0xfe00) === 0xfc00 ||
+      (groups[0] & 0xffc0) === 0xfe80 ||
+      (groups[0] & 0xff00) === 0xff00 ||
+      (groups[0] === 0x2001 && groups[1] === 0x0db8);
   }
 
   function validateUrl(input) {
@@ -38,11 +97,18 @@
       return { ok: false, message: "URLs containing a username or password are not supported." };
     }
 
-    const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-    if (!hostname || hostname === "localhost" || hostname.endsWith(".localhost") ||
-        hostname.endsWith(".local") || hostname === "::1" ||
-        hostname.startsWith("fc") || hostname.startsWith("fd") ||
-        hostname.startsWith("fe80:") || isPrivateIpv4(hostname)) {
+    // WHATWG URL parsing normalizes alternative numeric IPv4 forms before
+    // this check, so 127.1, decimal and hexadecimal loopback aliases are caught.
+    const hostname = parsed.hostname.toLowerCase();
+    const normalizedHostname = hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "");
+    const isIpv6Literal = normalizedHostname.includes(":");
+    const isLocalHostname = !isIpv6Literal && (
+      normalizedHostname === "localhost" || normalizedHostname.endsWith(".localhost") ||
+      normalizedHostname.endsWith(".local") || normalizedHostname.endsWith(".internal") ||
+      normalizedHostname === "home.arpa"
+    );
+    if (!normalizedHostname || isLocalHostname ||
+        (isIpv6Literal ? isPrivateIpv6(hostname) : isPrivateIpv4(normalizedHostname))) {
       return { ok: false, message: "Local and private-network addresses are not supported. This tool is not a network scanner." };
     }
 

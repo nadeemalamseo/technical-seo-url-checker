@@ -127,8 +127,12 @@
       });
       if (!response.ok) throw new Error("Review service is not available.");
       const data = await response.json();
-      const count = Number(data.summary && data.summary.count) || 0;
-      const average = data.summary && data.summary.average;
+      if (!data || !data.summary || !Array.isArray(data.reviews) || !Array.isArray(data.developer_feedback)) {
+        throw new Error("The review service response is incomplete.");
+      }
+      const count = Number(data.summary.count) || 0;
+      const average = data.summary.average;
+      form.hidden = false;
 
       if (count > 0 && Number.isFinite(Number(average))) {
         summaryValue.textContent = Number(average).toFixed(1) + " / 5";
@@ -156,6 +160,7 @@
 
       installReviewSchema(data.schema || null);
     } catch (error) {
+      form.hidden = true;
       summaryValue.textContent = "Reviews are being set up";
       summaryStars.hidden = true;
       summaryCount.textContent = "The review service is not connected yet. You can still use the checker.";
@@ -188,8 +193,6 @@
   typeSelect.addEventListener("change", toggleRating);
   toggleRating();
 
-  form.elements.form_started_at.value = String(Date.now());
-
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     status.hidden = true;
@@ -204,7 +207,6 @@
       review: form.elements.review.value.trim(),
       consent: form.elements.consent.checked,
       company_website: form.elements.company_website.value,
-      form_started_at: Number(form.elements.form_started_at.value)
     };
 
     submitButton.disabled = true;
@@ -226,7 +228,6 @@
       }
 
       form.reset();
-      form.elements.form_started_at.value = String(Date.now());
       toggleRating();
       setMessage(data.message || "Thank you. Your feedback has been sent for moderation.", "success");
     } catch (error) {
@@ -237,5 +238,7 @@
     }
   });
 
+  // The form is revealed only after the review endpoint returns the expected data contract.
+  form.hidden = true;
   loadReviews();
 })();

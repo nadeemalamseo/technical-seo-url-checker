@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MarketLatch Tool Reviews
  * Description: Moderated reviews and developer feedback for MarketLatch static tools.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: MarketLatch
  * License: GPL-2.0-or-later
  */
@@ -12,7 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class MarketLatch_Tool_Reviews {
-	const VERSION      = '1.0.0';
+	const VERSION      = '1.1.0';
+	const MAX_BODY_BYTES = 10000;
+	const SUMMARY_CACHE_TTL = 300;
 	const POST_TYPE    = 'ml_tool_review';
 	const REST_NS      = 'marketlatch/v1';
 	const TOOL_SLUG    = 'technical-seo-url-checker';
@@ -22,11 +24,47 @@ final class MarketLatch_Tool_Reviews {
 	const RATE_LIMIT   = 5;
 
 	public static function init() {
-		add_action( 'init', array( __CLASS__, 'register_post_type' ) );
+		register_activation_hook( __FILE__, array( __CLASS__, 'activate' ) );
+		add_action( 'init', array( __CLASS__, 'register_post_type' ), 0 );
+		add_action( 'admin_init', array( __CLASS__, 'maybe_upgrade_capabilities' ) );
+		add_action( 'transition_post_status', array( __CLASS__, 'invalidate_summary_cache_on_status_change' ), 10, 3 );
+		add_action( 'deleted_post', array( __CLASS__, 'invalidate_summary_cache_on_delete' ), 10, 2 );
+		add_action( 'added_post_meta', array( __CLASS__, 'invalidate_summary_cache_on_meta_change' ), 10, 3 );
+		add_action( 'updated_post_meta', array( __CLASS__, 'invalidate_summary_cache_on_meta_change' ), 10, 3 );
+		add_action( 'deleted_post_meta', array( __CLASS__, 'invalidate_summary_cache_on_meta_change' ), 10, 3 );
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'admin_columns' ) );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'render_admin_column' ), 10, 2 );
 		add_action( 'add_meta_boxes_' . self::POST_TYPE, array( __CLASS__, 'add_admin_meta_box' ) );
+	}
+
+	public static function activate() {
+		self::grant_moderation_capabilities();
+		update_option( 'mltr_capabilities_version', self::VERSION, false );
+	}
+
+	public static function maybe_upgrade_capabilities() {
+		if ( self::VERSION !== get_option( 'mltr_capabilities_version' ) ) {
+			self::grant_moderation_capabilities();
+			update_option( 'mltr_capabilities_version', self::VERSION, false );
+		}
+	}
+
+	private static function grant_moderation_capabilities() {
+		$administrator = get_role( 'administrator' );
+		if ( ! $administrator ) {
+			return;
+		}
+		$capabilities = array(
+			'edit_mltr_review', 'read_mltr_review', 'delete_mltr_review',
+			'edit_mltr_reviews', 'edit_others_mltr_reviews', 'publish_mltr_reviews',
+			'read_private_mltr_reviews', 'delete_mltr_reviews', 'delete_private_mltr_reviews',
+			'delete_published_mltr_reviews', 'delete_others_mltr_reviews',
+			'edit_private_mltr_reviews', 'edit_published_mltr_reviews',
+		);
+		foreach ( $capabilities as $capability ) {
+			$administrator->add_cap( $capability );
+		}
 	}
 
 	public static function register_post_type() {
@@ -57,7 +95,7 @@ final class MarketLatch_Tool_Reviews {
 				'rewrite'             => false,
 				'menu_icon'           => 'dashicons-star-filled',
 				'supports'            => array( 'title', 'editor' ),
-				'capability_type'     => 'post',
+				'capability_type'     => array( 'mltr_review', 'mltr_reviews' ),
 				'map_meta_cap'        => true,
 			)
 		);
@@ -89,128 +127,120 @@ final class MarketLatch_Tool_Reviews {
 		return $response;
 	}
 
-	public static function get_reviews() {
-		// Count every approved user review so the displayed average stays accurate
-		// as the archive grows. Only the latest MAX_REVIEWS are returned to visitors.
-		$all_user_review_ids = get_posts(
-			array(
-				'post_type'              => self::POST_TYPE,
-				'post_status'            => 'publish',
-				'posts_per_page'         => -1,
-				'fields'                 => 'ids',
-				'no_found_rows'          => true,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-				'meta_query'             => array(
-					array(
-						'key'   => '_mltr_tool',
-						'value' => self::TOOL_SLUG,
-				),
-					array(
-						'key'   => '_mltr_reviewer_type',
-						'value' => 'tool_user',
-				),
-			),
-		)
-		);
+	private static function rating_summary_cache_key() {
+		return 'mltr_rating_summary_' . self::TOOL_SLUG;
+	}
 
+	private static function get_rating_summary() {
+		$cached = get_transient( self::rating_summary_cache_key() );
+		if ( is_array( $cached ) && isset( $cached['count'] ) && array_key_exists( 'average', $cached ) ) {
+			return $cached;
+		}
+		global $wpdb;
+		$sql = $wpdb->prepare(
+			"SELECT COUNT(*) AS rating_count, AVG(review_rating) AS rating_average FROM (
+				SELECT p.ID, MAX(CAST(rating.meta_value AS UNSIGNED)) AS review_rating
+				FROM {$wpdb->posts} AS p
+				INNER JOIN {$wpdb->postmeta} AS tool_meta ON tool_meta.post_id = p.ID AND tool_meta.meta_key = %s AND tool_meta.meta_value = %s
+				INNER JOIN {$wpdb->postmeta} AS type_meta ON type_meta.post_id = p.ID AND type_meta.meta_key = %s AND type_meta.meta_value = %s
+				INNER JOIN {$wpdb->postmeta} AS rating ON rating.post_id = p.ID AND rating.meta_key = %s AND rating.meta_value IN ('1','2','3','4','5')
+				WHERE p.post_type = %s AND p.post_status = %s
+				GROUP BY p.ID
+			) AS approved_ratings",
+			'_mltr_tool', self::TOOL_SLUG, '_mltr_reviewer_type', 'tool_user', '_mltr_rating', self::POST_TYPE, 'publish'
+		);
+		$row = $wpdb->get_row( $sql, ARRAY_A );
+		$count = $row ? (int) $row['rating_count'] : 0;
+		$summary = array(
+			'count'   => $count,
+			'average' => $count && null !== $row['rating_average'] ? round( (float) $row['rating_average'], 1 ) : null,
+		);
+		set_transient( self::rating_summary_cache_key(), $summary, self::SUMMARY_CACHE_TTL );
+		return $summary;
+	}
+
+	public static function invalidate_summary_cache_on_status_change( $new_status, $old_status, $post ) {
+		if ( $post instanceof WP_Post && self::POST_TYPE === $post->post_type ) {
+			delete_transient( self::rating_summary_cache_key() );
+		}
+	}
+
+	public static function invalidate_summary_cache_on_delete( $post_id, $post ) {
+		if ( $post instanceof WP_Post && self::POST_TYPE === $post->post_type ) {
+			delete_transient( self::rating_summary_cache_key() );
+		}
+	}
+
+	public static function invalidate_summary_cache_on_meta_change( $meta_id, $post_id, $meta_key ) {
+		if ( in_array( $meta_key, array( '_mltr_tool', '_mltr_reviewer_type', '_mltr_rating' ), true ) && self::POST_TYPE === get_post_type( $post_id ) ) {
+			delete_transient( self::rating_summary_cache_key() );
+		}
+	}
+
+	public static function get_reviews() {
+		$summary = self::get_rating_summary();
 		$user_posts = get_posts(
 			array(
-				'post_type'              => self::POST_TYPE,
-				'post_status'            => 'publish',
-				'posts_per_page'         => self::MAX_REVIEWS,
-				'orderby'                => 'date',
-				'order'                  => 'DESC',
-				'no_found_rows'          => true,
+				'post_type' => self::POST_TYPE,
+				'post_status' => 'publish',
+				'posts_per_page' => self::MAX_REVIEWS,
+				'orderby' => 'date',
+				'order' => 'DESC',
+				'no_found_rows' => true,
 				'update_post_meta_cache' => true,
-				'meta_query'             => array(
-					array(
-						'key'   => '_mltr_tool',
-						'value' => self::TOOL_SLUG,
+				'meta_query' => array(
+					array( 'key' => '_mltr_tool', 'value' => self::TOOL_SLUG ),
+					array( 'key' => '_mltr_reviewer_type', 'value' => 'tool_user' ),
 				),
-					array(
-						'key'   => '_mltr_reviewer_type',
-					'value' => 'tool_user',
-				),
-			),
-		)
+			)
 		);
-
 		$developer_posts = get_posts(
 			array(
-				'post_type'              => self::POST_TYPE,
-				'post_status'            => 'publish',
-				'posts_per_page'         => self::MAX_REVIEWS,
-				'orderby'                => 'date',
-				'order'                  => 'DESC',
-				'no_found_rows'          => true,
+				'post_type' => self::POST_TYPE,
+				'post_status' => 'publish',
+				'posts_per_page' => self::MAX_REVIEWS,
+				'orderby' => 'date',
+				'order' => 'DESC',
+				'no_found_rows' => true,
 				'update_post_meta_cache' => true,
-				'meta_query'             => array(
-					array(
-						'key'   => '_mltr_tool',
-						'value' => self::TOOL_SLUG,
-					),
-					array(
-						'key'   => '_mltr_reviewer_type',
-						'value' => 'developer_qa',
-					),
+				'meta_query' => array(
+					array( 'key' => '_mltr_tool', 'value' => self::TOOL_SLUG ),
+					array( 'key' => '_mltr_reviewer_type', 'value' => 'developer_qa' ),
 				),
 			)
 		);
 
-		$user_reviews     = array();
-		$developer_notes  = array();
-		$rating_total = 0;
-		$rating_count = 0;
-
-		foreach ( $all_user_review_ids as $review_id ) {
-			$rating = (int) get_post_meta( $review_id, '_mltr_rating', true );
-			if ( $rating >= 1 && $rating <= 5 ) {
-				$rating_total += $rating;
-				$rating_count++;
-			}
-		}
-
+		$user_reviews = array();
+		$developer_notes = array();
 		foreach ( $user_posts as $post ) {
 			$rating = (int) get_post_meta( $post->ID, '_mltr_rating', true );
 			if ( $rating < 1 || $rating > 5 ) {
 				continue;
 			}
-
 			$name = get_post_meta( $post->ID, '_mltr_reviewer_name', true );
 			$body = wp_strip_all_tags( $post->post_content, true );
-
 			$user_reviews[] = array(
-				'name'   => $name ? $name : 'Tool user',
+				'name' => $name ? $name : 'Tool user',
 				'rating' => $rating,
-				'body'   => $body,
-				'date'   => get_the_date( 'c', $post ),
+				'body' => $body,
+				'date' => get_the_date( 'c', $post ),
 			);
 		}
-
 		foreach ( $developer_posts as $post ) {
 			$name = get_post_meta( $post->ID, '_mltr_reviewer_name', true );
 			$body = wp_strip_all_tags( $post->post_content, true );
-
 			$developer_notes[] = array(
 				'name' => $name ? $name : 'Developer / QA contributor',
 				'body' => $body,
 				'date' => get_the_date( 'c', $post ),
 			);
 		}
-
-		$summary = array(
-			'count'   => $rating_count,
-			'average' => $rating_count ? round( $rating_total / $rating_count, 1 ) : null,
-		);
-
 		$data = array(
-			'summary'           => $summary,
-			'reviews'           => $user_reviews,
-			'developer_feedback'=> $developer_notes,
-			'schema'            => self::build_software_schema( $user_reviews, $summary ),
+			'summary' => $summary,
+			'reviews' => $user_reviews,
+			'developer_feedback' => $developer_notes,
+			'schema' => self::build_software_schema( $user_reviews, $summary ),
 		);
-
 		return self::response( $data );
 	}
 
@@ -273,121 +303,134 @@ final class MarketLatch_Tool_Reviews {
 		if ( empty( $origin ) ) {
 			return false;
 		}
-
-		$origin_host = wp_parse_url( $origin, PHP_URL_HOST );
-		$site_host   = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
-
-		return $origin_host && $site_host && strtolower( $origin_host ) === strtolower( $site_host );
+		$origin_parts = wp_parse_url( $origin );
+		$site_parts = wp_parse_url( home_url( '/' ) );
+		if ( ! is_array( $origin_parts ) || ! is_array( $site_parts ) || empty( $origin_parts['scheme'] ) || empty( $origin_parts['host'] ) || empty( $site_parts['scheme'] ) || empty( $site_parts['host'] ) ) {
+			return false;
+		}
+		if ( isset( $origin_parts['user'] ) || isset( $origin_parts['pass'] ) || isset( $origin_parts['query'] ) || isset( $origin_parts['fragment'] ) || ( isset( $origin_parts['path'] ) && '' !== $origin_parts['path'] && '/' !== $origin_parts['path'] ) ) {
+			return false;
+		}
+		$origin_scheme = strtolower( $origin_parts['scheme'] );
+		$site_scheme = strtolower( $site_parts['scheme'] );
+		if ( ! in_array( $origin_scheme, array( 'http', 'https' ), true ) || $origin_scheme !== $site_scheme ) {
+			return false;
+		}
+		$origin_port = isset( $origin_parts['port'] ) ? (int) $origin_parts['port'] : ( 'https' === $origin_scheme ? 443 : 80 );
+		$site_port = isset( $site_parts['port'] ) ? (int) $site_parts['port'] : ( 'https' === $site_scheme ? 443 : 80 );
+		return strtolower( $origin_parts['host'] ) === strtolower( $site_parts['host'] ) && $origin_port === $site_port;
 	}
 
 	private static function rate_limit_passes() {
-		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		if ( '' === $remote_addr ) {
+		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		if ( '' === $remote_addr || ! filter_var( $remote_addr, FILTER_VALIDATE_IP ) ) {
 			return false;
 		}
-
-		$key   = 'mltr_rl_' . hash_hmac( 'sha256', $remote_addr, wp_salt( 'auth' ) );
-		$count = (int) get_transient( $key );
-
-		if ( $count >= self::RATE_LIMIT ) {
-			return false;
+		$identifier = hash_hmac( 'sha256', $remote_addr, wp_salt( 'auth' ) );
+		$key = 'mltr_rl_' . $identifier;
+		$lock_key = '_mltr_lock_' . $identifier;
+		$lock_token = wp_generate_uuid4();
+		$lock_data = array( 'token' => $lock_token, 'created' => time() );
+		// The unique option_name index provides an atomic cross-worker lock.
+		// Busy locks fail closed; stale locks are recovered after 10 seconds.
+		if ( ! add_option( $lock_key, $lock_data, '', false ) ) {
+			$existing_lock = get_option( $lock_key );
+			if ( is_array( $existing_lock ) && ! empty( $existing_lock['created'] ) && (int) $existing_lock['created'] < time() - 10 ) {
+				delete_option( $lock_key );
+				if ( ! add_option( $lock_key, $lock_data, '', false ) ) {
+					return false;
+				}
+			} else {
+				return false;
+			}
 		}
-
-		set_transient( $key, $count + 1, HOUR_IN_SECONDS );
-		return true;
+		try {
+			$count = (int) get_transient( $key );
+			if ( $count >= self::RATE_LIMIT ) {
+				return false;
+			}
+			set_transient( $key, $count + 1, HOUR_IN_SECONDS );
+			return true;
+		} finally {
+			$current_lock = get_option( $lock_key );
+			if ( is_array( $current_lock ) && isset( $current_lock['token'] ) && hash_equals( $lock_token, (string) $current_lock['token'] ) ) {
+				delete_option( $lock_key );
+			}
+		}
 	}
 
 	public static function submit_review( WP_REST_Request $request ) {
 		if ( ! self::origin_is_same_site() ) {
-			return self::response(
-				array( 'message' => 'This review could not be submitted from this origin.' ),
-				403
-			);
+			return self::response( array( 'message' => 'This review could not be submitted from this origin.' ), 403 );
 		}
-
-		$params = $request->get_json_params();
-		if ( ! is_array( $params ) ) {
-			return self::response( array( 'message' => 'The submission format was not valid.' ), 400 );
-		}
-
-		$honeypot = isset( $params['company_website'] ) ? trim( (string) $params['company_website'] ) : '';
-		if ( '' !== $honeypot ) {
-			return self::response( array( 'message' => 'The submission could not be accepted.' ), 400 );
-		}
-
-		$started_at = isset( $params['form_started_at'] ) ? absint( $params['form_started_at'] ) : 0;
-		$now_ms     = (int) round( microtime( true ) * 1000 );
-		$elapsed    = $started_at ? $now_ms - $started_at : 0;
-		if ( $elapsed < 3000 || $elapsed > DAY_IN_SECONDS * 1000 ) {
-			return self::response( array( 'message' => 'Please reload the form and try again.' ), 400 );
-		}
-
-		if ( ! self::rate_limit_passes() ) {
-			return self::response(
-				array( 'message' => 'Too many submissions from this connection. Please try again later.' ),
-				429
-			);
-		}
-
-		$name = isset( $params['name'] ) ? sanitize_text_field( $params['name'] ) : '';
-		$name = trim( $name );
-		$body = isset( $params['review'] ) ? sanitize_textarea_field( $params['review'] ) : '';
-		$body = trim( $body );
-
-		if ( strlen( $request->get_body() ) > 10000 ) {
+		// Enforce the raw-byte ceiling before decoding untrusted JSON.
+		$raw_body = $request->get_body();
+		if ( strlen( $raw_body ) > self::MAX_BODY_BYTES ) {
 			return self::response( array( 'message' => 'The submission is too large. Please shorten your feedback.' ), 413 );
 		}
-		$type = isset( $params['reviewer_type'] ) ? sanitize_key( $params['reviewer_type'] ) : '';
-		$consent = ! empty( $params['consent'] );
-
+		$content_type = (string) $request->get_header( 'content-type' );
+		if ( false === stripos( $content_type, 'application/json' ) ) {
+			return self::response( array( 'message' => 'The submission must use the JSON format.' ), 415 );
+		}
+		$params = json_decode( $raw_body, true );
+		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $params ) ) {
+			return self::response( array( 'message' => 'The submission format was not valid.' ), 400 );
+		}
+		$string_fields = array( 'name', 'review', 'reviewer_type', 'company_website' );
+		foreach ( $string_fields as $field ) {
+			if ( ! isset( $params[ $field ] ) || ! is_string( $params[ $field ] ) ) {
+				return self::response( array( 'message' => 'One or more submission fields have an invalid format.' ), 400 );
+			}
+		}
+		if ( ! isset( $params['consent'] ) || true !== $params['consent'] || ! isset( $params['rating'] ) || ! is_int( $params['rating'] ) ) {
+			return self::response( array( 'message' => 'Please complete the consent and rating fields.' ), 400 );
+		}
+		if ( '' !== trim( $params['company_website'] ) ) {
+			return self::response( array( 'message' => 'The submission could not be accepted.' ), 400 );
+		}
+		$name = trim( sanitize_text_field( $params['name'] ) );
+		$body = trim( sanitize_textarea_field( $params['review'] ) );
+		$type = sanitize_key( $params['reviewer_type'] );
 		if ( strlen( $name ) < 2 || strlen( $name ) > 60 ) {
 			return self::response( array( 'message' => 'Enter a display name between 2 and 60 characters.' ), 400 );
 		}
-
 		if ( strlen( $body ) < 30 || strlen( $body ) > 1500 ) {
 			return self::response( array( 'message' => 'Feedback must be between 30 and 1,500 characters.' ), 400 );
 		}
-
 		if ( ! in_array( $type, array( 'tool_user', 'developer_qa' ), true ) ) {
 			return self::response( array( 'message' => 'Choose whether you used or helped test the tool.' ), 400 );
 		}
-
-		if ( ! $consent ) {
-			return self::response( array( 'message' => 'Please confirm that your feedback may be published after moderation.' ), 400 );
-		}
-
 		$rating = 0;
 		if ( 'tool_user' === $type ) {
-			$rating = isset( $params['rating'] ) ? absint( $params['rating'] ) : 0;
+			$rating = $params['rating'];
 			if ( $rating < 1 || $rating > 5 ) {
 				return self::response( array( 'message' => 'Select a rating from 1 to 5 stars.' ), 400 );
 			}
+		} elseif ( 0 !== $params['rating'] ) {
+			return self::response( array( 'message' => 'Developer / QA feedback must not include a user rating.' ), 400 );
 		}
-
+		if ( ! self::rate_limit_passes() ) {
+			return self::response( array( 'message' => 'Too many submissions from this connection. Please try again later.' ), 429 );
+		}
 		$title = ( 'developer_qa' === $type ? 'Developer / QA feedback — ' : 'Tool user review — ' ) . $name;
 		$post_id = wp_insert_post(
 			array(
-				'post_type'    => self::POST_TYPE,
-				'post_status'  => 'pending',
-				'post_title'   => $title,
+				'post_type' => self::POST_TYPE,
+				'post_status' => 'pending',
+				'post_title' => $title,
 				'post_content' => $body,
 			),
 			true
 		);
-
 		if ( is_wp_error( $post_id ) ) {
 			return self::response( array( 'message' => 'WordPress could not save this submission. Please try again later.' ), 500 );
 		}
-
 		update_post_meta( $post_id, '_mltr_tool', self::TOOL_SLUG );
 		update_post_meta( $post_id, '_mltr_reviewer_name', $name );
 		update_post_meta( $post_id, '_mltr_reviewer_type', $type );
 		update_post_meta( $post_id, '_mltr_rating', $rating );
-
 		return self::response(
-			array(
-				'message' => 'Thank you. Your feedback has been received and will appear after MarketLatch moderation.',
-			),
+			array( 'message' => 'Thank you. Your feedback has been received and will appear after MarketLatch moderation.' ),
 			202
 		);
 	}
