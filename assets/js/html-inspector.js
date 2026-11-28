@@ -46,12 +46,16 @@
     const safeSource = neutralizeRemoteResources(source);
     const doc = new DOMParser().parseFromString(safeSource, "text/html");
     const findings = [];
-    const title = (doc.querySelector("title")?.textContent || "").trim();
+    const title = Array.from(doc.querySelectorAll("title"))
+      .map(node => (node.textContent || "").trim())
+      .find(Boolean) || "";
     findings.push(finding("title", "Page title", !title ? "ISSUE" : title.length > 60 ? "REVIEW" : "PASS",
       title ? title + " (" + title.length + " characters)" : "No title element or title text found",
       !title ? "Add a descriptive title element to the supplied HTML." : title.length > 60 ? "The title is relatively long. Review how it may be displayed; there is no universal character limit." : "A non-empty title element is present in the supplied source."));
 
-    const description = (doc.querySelector('meta[name="description" i]')?.getAttribute("content") || "").trim();
+    const description = Array.from(doc.querySelectorAll('meta[name="description" i]'))
+      .map(node => (node.getAttribute("content") || "").trim())
+      .find(Boolean) || "";
     findings.push(finding("description", "Meta description", !description ? "ISSUE" : description.length > 160 ? "REVIEW" : "PASS",
       description ? description + " (" + description.length + " characters)" : "No non-empty meta description found",
       !description ? "Add a concise, page-specific meta description." : description.length > 160 ? "Review the length and clarity. Search engines may generate a different snippet; 160 characters is not a fixed limit." : "A non-empty meta description is present in the supplied source."));
@@ -75,31 +79,41 @@
       lang || "The html element has no lang attribute",
       lang ? "A non-empty lang attribute is present. This check does not validate the language code or confirm it matches the page content." : "Consider declaring the document language on the html element for accessibility and language identification."));
 
-    const viewport = doc.querySelector('meta[name="viewport" i]')?.getAttribute("content") || "";
+    const viewport = Array.from(doc.querySelectorAll('meta[name="viewport" i]'))
+      .map(node => (node.getAttribute("content") || "").trim())
+      .find(Boolean) || "";
     findings.push(finding("viewport", "Viewport meta", viewport.trim() ? "PASS" : "REVIEW",
       viewport.trim() || "No viewport meta element found",
       viewport.trim() ? "A non-empty viewport meta declaration is present. This check does not validate its settings or test the page's responsive layout." : "A viewport declaration is commonly needed for responsive mobile rendering."));
 
-    const charsetMeta = doc.querySelector("meta[charset]");
-    const httpEquiv = doc.querySelector('meta[http-equiv="content-type" i]');
-    const httpCharset = (httpEquiv?.getAttribute("content") || "").match(/charset\s*=\s*([^;\s]+)/i);
-    const charset = charsetMeta?.getAttribute("charset") || (httpCharset ? httpCharset[1] : "");
+    const charset = Array.from(doc.querySelectorAll("meta[charset]"))
+      .map(node => (node.getAttribute("charset") || "").trim())
+      .find(Boolean) || Array.from(doc.querySelectorAll('meta[http-equiv="content-type" i]'))
+      .map(node => (node.getAttribute("content") || "").match(/charset\s*=\s*([^;\s]+)/i)?.[1] || "")
+      .map(value => value.trim())
+      .find(Boolean) || "";
     findings.push(finding("charset", "Character encoding", charset ? "PASS" : "REVIEW",
       charset || "No charset declaration found in the HTML",
       charset ? "A character encoding declaration is present in the HTML source. The actual response encoding and declaration correctness are not verified." : "Consider declaring UTF-8 near the start of the document head. The actual HTTP response encoding cannot be confirmed from this source."));
 
     const canonicalNodes = Array.from(doc.querySelectorAll('link[rel~="canonical" i]'));
-    const canonicalValues = canonicalNodes.map(n => n.getAttribute("href") || "").filter(Boolean);
+    const canonicalValues = canonicalNodes
+      .map(node => (node.getAttribute("href") || "").trim())
+      .filter(Boolean);
     const canonicalFinding = finding(
       "canonical",
       "Canonical link",
-      canonicalNodes.length === 0 ? "REVIEW" : canonicalNodes.length > 1 ? "ISSUE" : "PASS",
-      canonicalValues.length ? canonicalValues.join(" | ") : "No canonical link with href found",
+      canonicalNodes.length === 0 || (canonicalNodes.length === 1 && canonicalValues.length === 0)
+        ? "REVIEW"
+        : canonicalNodes.length > 1 ? "ISSUE" : "PASS",
+      canonicalValues.length ? canonicalValues.join(" | ") : "No canonical link with a non-empty href found",
       canonicalNodes.length === 0
         ? "No canonical link was found in the supplied HTML. Confirm whether one is intended for this page."
         : canonicalNodes.length > 1
           ? "More than one canonical link was found. Review for conflicting declarations."
-          : "One canonical link declaration with an href was found. URL syntax is checked when a page URL is available; this tool cannot determine whether search engines accept or select it."
+          : !canonicalValues.length
+            ? "A canonical link element exists, but its href is missing or empty. Add a usable canonical URL or remove the empty declaration."
+            : "One canonical link declaration with a non-empty href was found. URL syntax is checked when a page URL is available; this tool cannot determine whether search engines accept or select it."
     );
     if (canonicalValues.length && baseUrl) {
       try {
@@ -114,11 +128,19 @@
     findings.push(canonicalFinding);
 
     const robots = Array.from(doc.querySelectorAll('meta[name="robots" i], meta[name="googlebot" i]'))
-      .map(n => ({ name: n.getAttribute("name"), content: (n.getAttribute("content") || "").trim() }));
-    const hasNoindexDirective = robots.some(x => /(?:^|[,\s])(?:noindex|none)(?:$|[,\s])/i.test(x.content));
-    findings.push(finding("robots-meta", "Meta robots directives", hasNoindexDirective ? "ISSUE" : robots.length ? "PASS" : "REVIEW",
-      robots.length ? robots.map(x => x.name + ": " + x.content).join(" | ") : "No robots/googlebot meta directive found",
-      hasNoindexDirective ? "A noindex or none directive appears in the supplied HTML. The none value means noindex and nofollow. Confirm that this is intentional." : robots.length ? "Robots meta directives are present without a detected noindex or none token. HTTP X-Robots-Tag headers are not visible in supplied HTML." : "No robots meta directive was found. This does not establish the server's robots headers or robots.txt rules."));
+      .map(node => ({ name: node.getAttribute("name"), content: (node.getAttribute("content") || "").trim() }));
+    const hasNoindexDirective = robots.some(item => /(?:^|[,\s])(?:noindex|none)(?:$|[,\s])/i.test(item.content));
+    const hasUsableDirective = robots.some(item => Boolean(item.content));
+    findings.push(finding("robots-meta", "Meta robots directives",
+      hasNoindexDirective ? "ISSUE" : hasUsableDirective ? "PASS" : "REVIEW",
+      robots.length ? robots.map(item => item.name + ": " + (item.content || "(empty directive)")).join(" | ") : "No robots/googlebot meta directive found",
+      hasNoindexDirective
+        ? "A noindex or none directive appears in the supplied HTML. The none value means noindex and nofollow. Confirm that this is intentional."
+        : hasUsableDirective
+          ? "Non-empty robots meta directives are present without a detected noindex or none token. HTTP X-Robots-Tag headers are not visible in supplied HTML."
+          : robots.length
+            ? "Robots meta elements are present, but their content is empty. Add an intentional directive or remove the empty elements; this check cannot infer server headers."
+            : "No robots meta directive was found. This does not establish the server's robots headers or robots.txt rules."));
 
     const images = Array.from(doc.querySelectorAll("img"));
     const missingAlt = images.filter(img => !img.hasAttribute("alt"));
@@ -160,8 +182,12 @@
       links.length ? links.length + " anchor links with href detected" + (baseUrl ? "; " + internal + " same-origin, " + external + " external, " + unclassified + " unclassified" : "") : "No anchor links with href found",
       links.length ? (baseUrl ? "This check confirms anchor elements with href values and classifies their URL origins. Link destinations, status codes, redirects, crawlability and anchor-text quality have not been tested." : "Anchor elements with href values were found. Provide a page URL to classify same-origin and external links. Link destinations and quality have not been tested.") : "No anchor links with href were found in the supplied source."));
 
-    const ogTitle = doc.querySelector('meta[property="og:title" i]')?.getAttribute("content")?.trim() || "";
-    const ogDescription = doc.querySelector('meta[property="og:description" i]')?.getAttribute("content")?.trim() || "";
+    const ogTitle = Array.from(doc.querySelectorAll('meta[property="og:title" i]'))
+      .map(node => (node.getAttribute("content") || "").trim())
+      .find(Boolean) || "";
+    const ogDescription = Array.from(doc.querySelectorAll('meta[property="og:description" i]'))
+      .map(node => (node.getAttribute("content") || "").trim())
+      .find(Boolean) || "";
     findings.push(finding("open-graph", "Open Graph basics", ogTitle && ogDescription ? "PASS" : "REVIEW",
       "og:title: " + (ogTitle || "missing") + " | og:description: " + (ogDescription || "missing"),
       ogTitle && ogDescription ? "Both basic Open Graph title and description values are present." : "Review social sharing metadata; this check looks only for og:title and og:description."));
