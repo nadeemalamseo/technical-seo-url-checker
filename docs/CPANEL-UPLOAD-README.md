@@ -55,7 +55,7 @@ public_html/
             └── marketlatch-tool-reviews.php
 ~~~
 
-The ZIP includes only the named static-tool files, the companion review plugin file, the parent front controller and its separate sitemap. It does not replace WordPress core, any existing plugin, theme, the root .htaccess, robots.txt or Rank Math's sitemap.
+The ZIP includes the named static-tool files, companion review plugin file, parent front controller, separate sitemap, upload instructions, and a ready-to-review Privacy Policy addendum. It does not replace WordPress core, any existing plugin, theme, the root .htaccess, robots.txt or Rank Math's sitemap.
 
 ## Activate the companion review plugin
 
@@ -82,7 +82,7 @@ This plugin creates a private moderation content type and a public REST endpoint
 - The form does not ask for an email address. It stores a display name, feedback, reviewer type and (for tool users) rating in WordPress. A temporary HMAC-hashed network identifier is used for an anti-spam rate limit for up to one hour; the raw IP address is not saved by this plugin.
 - The form uses a same-site request check, honeypot field, minimum completion time and a five-submission-per-hour per-network rate limit. These are basic anti-spam controls, not a CAPTCHA or guarantee against all abuse.
 
-Privacy policy release task: review and update the existing MarketLatch Privacy Policy to describe review submissions, display names, ratings, moderation/publishing, and the temporary hashed rate-limiting identifier before enabling the form for public submissions.
+Privacy policy release task: before activating the plugin, review the included PRIVACY-POLICY-REVIEW-ADDENDUM.md, adapt it to your actual hosting and privacy practices, and add the approved wording to the existing MarketLatch Privacy Policy. The addendum describes review submissions, display names, ratings, moderation/publication and the temporary hashed rate-limiting identifier. Do not activate the plugin until this policy update is published.
 
 ## Parent /free-seo-tools/ path — no thin directory page
 
