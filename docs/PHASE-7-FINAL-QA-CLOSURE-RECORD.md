@@ -124,7 +124,7 @@ The user's live URL attempt was blocked by browser access/CORS restrictions. The
 - On every new HTML analysis submission, the application now clears the prior report, hides the old report and resets the four status counters before validating the new input.
 - This prevents an earlier successful report from remaining as the displayed result after a later invalid/oversized input is rejected.
 - The correction is committed and the current source was re-fetched and inspected.
-- The user confirmed the oversized-file warning after this correction. A separate screenshot showing the report area and counters immediately after rejection was not supplied; therefore the visual cleared-state is **source-inspected, not independently browser-confirmed**.
+- The user completed the guided browser retest: after a valid report was displayed, submitting an oversized file showed the size warning, hid the previous report and reset the four status counters. The user confirmed the complete stale-report visual check; **browser-confirmed PASS**.
 
 ## 6. Accessibility QA
 
@@ -135,20 +135,18 @@ The user's live URL attempt was blocked by browser access/CORS restrictions. The
 | Labels associated with URL, HTML textarea and file input | Present in current HTML; source-inspected |
 | Status/warning live regions | `role="status"` and `aria-live="polite"` present; source-inspected |
 | Reduced-motion preference | CSS rule present; source-inspected |
-| Screen-reader announcement quality | Not independently tested |
+| Windows Narrator practical test | User completed the guided test and confirmed the tested navigation/announcements worked; **user-confirmed PASS** |
 | Full accessibility audit (contrast, semantics, assistive technology) | Not completed |
 
-Do not claim full WCAG conformance or screen-reader QA based on the checks above.
+The Narrator result is a practical user test, not a formal assistive-technology compatibility study or WCAG conformance assessment.
 
 ## 7. Remaining verification / release caveats
 
 The following are not claimed as passed:
-- Screen-reader testing with an actual assistive technology/browser combination.
 - Full WCAG accessibility audit.
-- A separate screenshot proving the previous report and counters are visually cleared immediately after oversized-file rejection (the code behavior is source-inspected).
 - Any unlisted browser/device combinations beyond the user-confirmed checks.
 
-These caveats do not invalidate the 28/28 regression result or the workflows explicitly tested. They do mean this record should not be represented as a formal accessibility certification or a complete cross-browser/device certification.
+These caveats do not invalidate the 28/28 regression result or the workflows explicitly tested. The stale-report visual reset and practical Windows Narrator test are now user-confirmed. This record must not be represented as a formal accessibility certification or a complete cross-browser/device certification.
 
 ## 8. Production and release safety
 
@@ -160,10 +158,10 @@ These caveats do not invalidate the 28/28 regression result or the workflows exp
 
 ## 9. Final status
 
-**Phase 7 implementation and agreed functional QA: recorded complete, with the verification caveats above.**
+**Phase 7 implementation and agreed functional QA: recorded complete. The guided stale-report visual retest and practical Windows Narrator test are user-confirmed PASS, with the remaining verification caveats above.**
 
 **Regression suites: 28/28 passed.**
 
-The consolidated QA record was rechecked against the development branch on 2026-11-28. The latest record commit is `61e17bd2a6a65d549cad121b9646bb48340dcc6a`.
+The consolidated QA record was updated on 2026-11-28 to include the user's successful stale-report visual confirmation and practical Windows Narrator test. The commit containing this update is recorded in the repository history.
 
 **Production release: not performed and not authorized by this record.**
