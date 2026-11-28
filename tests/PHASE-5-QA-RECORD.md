@@ -204,3 +204,18 @@ Date: 2026-11-28
 - [ ] Confirm report pagination and text wrapping in Chrome and Edge.
 
 Copy changes are committed to the development branch only. No `main` or production change.
+
+
+### PDF pagination refinement — footer orphaning
+
+Date: 2026-11-28
+
+- [x] Reviewed the user-supplied four-page PDF. Pages 1–3 contain the report; page 4 contains only MarketLatch attribution/privacy footer.
+- [x] Identified print CSS rule `.report-footer { break-inside: avoid; }` as a plausible contributor to the footer being pushed onto a separate page when insufficient space remains.
+- [x] Added print-only compact spacing for report identity, summary, findings, limitations and disclaimer while preserving finding-card page-break protection.
+- [x] Changed footer print behavior to allow natural fragmentation and avoid a forced break before it; compacted footer spacing and typography.
+- [ ] User to export a new PDF in Chrome and verify the footer is no longer alone on a final page.
+- [ ] User to export a new PDF in Edge and compare pagination and readability.
+- [ ] Confirm long names and evidence remain readable and finding cards are not clipped.
+
+**Status: print CSS refinement committed; browser PDF verification pending.** This is a targeted attempt, not a claim that the blank page is fixed until the new exports are inspected.
