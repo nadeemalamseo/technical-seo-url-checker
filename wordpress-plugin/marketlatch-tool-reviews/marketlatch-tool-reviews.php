@@ -19,7 +19,7 @@ final class MarketLatch_Tool_Reviews {
 	const TOOL_URL     = 'https://marketlatch.com/free-seo-tools/technical-seo-url-checker/';
 	const TOOL_NAME    = 'MarketLatch Technical SEO URL Checker';
 	const MAX_REVIEWS  = 40;
-	const RATE_LIMIT   = 3;
+	const RATE_LIMIT   = 5;
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register_post_type' ) );
@@ -247,7 +247,7 @@ final class MarketLatch_Tool_Reviews {
 			'url'               => self::TOOL_URL,
 			'description'       => 'A free browser-based technical SEO checker for inspecting 13 source-level signals on one page, with local HTML inspection and a PDF report.',
 			'applicationCategory'=> 'BusinessApplication',
-			'operatingSystem'   => 'Any modern web browser',
+			'operatingSystem'   => 'Web',
 			'provider'          => array(
 				'@id' => 'https://marketlatch.com/#organization',
 			),
@@ -432,7 +432,7 @@ final class MarketLatch_Tool_Reviews {
 		echo '<p><strong>Feedback type:</strong><br>' . esc_html( 'developer_qa' === $type ? 'Developer / QA feedback' : 'Tool user review' ) . '</p>';
 		echo '<p><strong>Rating:</strong><br>' . esc_html( 'tool_user' === $type && $rating ? $rating . ' / 5' : 'Not counted in user rating' ) . '</p>';
 		echo '<p><strong>Tool:</strong><br>' . esc_html( $tool ) . '</p>';
-		echo '<p>Submissions remain pending until an administrator publishes them. Publishing developer / QA feedback does not add it to the public star average or SoftwareApplication review schema.</p>';
+		echo '<p>Submissions remain pending until an administrator publishes them. The reviewer role is self-reported and should be checked before publication. Developer / QA feedback does not add to the public user star average or SoftwareApplication review schema.</p>';
 	}
 }
 
