@@ -12,6 +12,7 @@ on:
       - "wordpress-plugin/**"
       - "deployment/**"
       - "docs/CPANEL-UPLOAD-README.md"
+      - "docs/PRIVACY-POLICY-REVIEW-ADDENDUM.md"
       - ".github/workflows/package-cpanel.yml"
   workflow_dispatch:
 
@@ -162,6 +163,10 @@ jobs:
           upload_readme = root / "docs" / "CPANEL-UPLOAD-README.md"
           assert upload_readme.is_file(), "Missing cPanel upload instructions."
           shutil.copy2(upload_readme, package_root / "CPANEL-UPLOAD-INSTRUCTIONS.md")
+
+          privacy_addendum = root / "docs" / "PRIVACY-POLICY-REVIEW-ADDENDUM.md"
+          assert privacy_addendum.is_file(), "Missing review Privacy Policy addendum."
+          shutil.copy2(privacy_addendum, package_root / "PRIVACY-POLICY-REVIEW-ADDENDUM.md")
 
           # Guard review integrity: developer/QA feedback stays outside user ratings.
           plugin_text = plugin_source.read_text(encoding="utf-8")
