@@ -13,8 +13,8 @@
     let tokenPrefix = "__MARKETLATCH_JSONLD_BLOCK_";
     while (source.includes(tokenPrefix)) tokenPrefix = "_" + tokenPrefix;
 
-    let safe = source.replace(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi, (block, attributes, content) => {
-      const typeMatch = attributes.match(/\\btype\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+    let safe = source.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (block, attributes, content) => {
+      const typeMatch = attributes.match(/\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
       const typeValue = typeMatch ? typeMatch.slice(1).find(value => value !== undefined) || "" : "";
       if (typeValue.split(";")[0].trim().toLowerCase() !== "application/ld+json") return block;
       const token = tokenPrefix + jsonLdBlocks.length + "__";
@@ -23,23 +23,23 @@
     });
 
     safe = safe
-      .replace(/<style\\b[^>]*>[\\s\\S]*?(?:<\\/style\\s*>|$)/gi, "")
-      .replace(/<(iframe|frame|object|embed)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "")
-      .replace(/<(iframe|frame|object|embed|applet|portal)\\b[^>]*\\/?\\s*>/gi, "")
-      .replace(/<base\\b[^>]*\\/?\\s*>/gi, "")
-      .replace(/<meta\\b(?=[^>]*http-equiv\\s*=\\s*["']?refresh)[^>]*\\/?\\s*>/gi, "");
-    safe = safe.replace(/<([a-z][\\w:-]*)\\b[^>]*>/gi, (tag) => {
-      const name = (tag.match(/^<([a-z][\\w:-]*)/i) || [, ""])[1].toLowerCase();
+      .replace(/<style\b[^>]*>[\s\S]*?(?:<\/style\s*>|$)/gi, "")
+      .replace(/<(iframe|frame|object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+      .replace(/<(iframe|frame|object|embed|applet|portal)\b[^>]*\/?\s*>/gi, "")
+      .replace(/<base\b[^>]*\/?\s*>/gi, "")
+      .replace(/<meta\b(?=[^>]*http-equiv\s*=\s*["']?refresh)[^>]*\/?\s*>/gi, "");
+    safe = safe.replace(/<([a-z][\w:-]*)\b[^>]*>/gi, (tag) => {
+      const name = (tag.match(/^<([a-z][\w:-]*)/i) || [, ""])[1].toLowerCase();
       if (name === "link") {
-        const rel = (tag.match(/\\brel\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i) || []).slice(1).find(Boolean) || "";
-        if (!rel.split(/\\s+/).some(value => value.toLowerCase() === "canonical")) return "";
-        const href = (tag.match(/\\bhref\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i) || []).slice(1).find(value => value !== undefined);
+        const rel = (tag.match(/\brel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(Boolean) || "";
+        if (!rel.split(/\s+/).some(value => value.toLowerCase() === "canonical")) return "";
+        const href = (tag.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(value => value !== undefined);
         return href === undefined ? '<link rel="canonical">' : '<link rel="canonical" href="' + href.replace(/"/g, "&quot;") + '">';
       }
       return tag
-        .replace(/\\s(?:src|srcset|poster|srcdoc|data|background|manifest|ping|action|formaction|codebase|archive)\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
-        .replace(/\\sstyle\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
-        .replace(name === "image" || name === "use" || name === "feimage" ? /\\s(?:href|xlink:href)\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)/gi : /$a/, "");
+        .replace(/\s(?:src|srcset|poster|srcdoc|data|background|manifest|ping|action|formaction|codebase|archive)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+        .replace(/\sstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+        .replace(name === "image" || name === "use" || name === "feimage" ? /\s(?:href|xlink:href)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi : /$a/, "");
     });
 
     for (const block of jsonLdBlocks) {
