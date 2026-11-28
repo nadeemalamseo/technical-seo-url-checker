@@ -90,7 +90,49 @@ Google guidance:
 - Software app structured data: https://developers.google.com/search/docs/appearance/structured-data/software-app
 - Rank Math entity guidance: https://rankmath.com/kb/author-schema-entity/
 
-## 6. Production package and cPanel deployment
+## 6. On-page reviews and WordPress moderation
+
+The landing page includes a review experience with:
+- A public list of approved tool-user reviews.
+- A public list of approved developer / QA feedback in a separate section.
+- A user-only 1–5 star rating.
+- A rating average and review count based only on approved user reviews.
+- A submission consent checkbox and manual moderation before publication.
+- No email field.
+
+The companion WordPress plugin is stored at:
+wordpress-plugin/marketlatch-tool-reviews/marketlatch-tool-reviews.php
+
+On cPanel it is packaged into:
+wp-content/plugins/marketlatch-tool-reviews/marketlatch-tool-reviews.php
+
+After extracting the package, the site owner must activate **MarketLatch Tool Reviews** in WordPress Dashboard → Plugins. The plugin registers a private Tool Reviews moderation menu and a public REST endpoint:
+https://marketlatch.com/wp-json/marketlatch/v1/tool-reviews/technical-seo-url-checker
+
+Submissions enter WordPress with pending status. The reviewer type is self-reported and must be checked by an administrator before publication. Developer / QA feedback is displayed separately; it is never included in the user rating, aggregateRating or review schema. No developer feedback is preloaded or fabricated.
+
+Only after at least one genuine, approved tool-user rating/review exists does the WordPress endpoint return a SoftwareApplication JSON-LD object. It includes the free offer price, the average and count of published user reviews, and the latest visible approved user reviews. With no approved user reviews the endpoint returns no SoftwareApplication rating schema and the page displays “Not rated yet”.
+
+The form uses same-site request validation, a honeypot, minimum form completion time and a limit of five submissions per hour per network identifier. The plugin creates a temporary HMAC-hashed identifier from the request IP for the one-hour rate limit; it does not save the raw IP or request an email address. These are basic anti-spam controls, not a CAPTCHA or a guarantee against abuse.
+
+Before public submissions are enabled, the MarketLatch Privacy Policy needs to describe the display name, feedback text, optional star rating, moderation/publication and the temporary hashed rate-limit identifier. This package does not edit the live Privacy Policy.
+
+Google's current documentation says SoftwareApplication rich-result markup requires app name, offer price and rating or review data. Reviews must be genuine and visible on the marked-up page; a correctly implemented schema does not guarantee a rich result. JavaScript-injected JSON-LD can be processed by Google, but it must be tested against the live URL with the Rich Results Test after genuine reviews have been approved.
+- SoftwareApplication: https://developers.google.com/search/docs/appearance/structured-data/software-app
+- Review snippets: https://developers.google.com/search/docs/appearance/structured-data/review-snippet
+- JavaScript-generated structured data: https://developers.google.com/search/docs/appearance/structured-data/generate-structured-data-with-javascript
+
+## 7. Parent tools directory routing
+
+The intended tool URL remains:
+https://marketlatch.com/free-seo-tools/technical-seo-url-checker/
+
+The connected WordPress page inventory did not contain a page with slug free-seo-tools at the time of packaging. A parent folder is still required by the agreed cPanel directory structure. To avoid publishing a thin parent page now while allowing a future WordPress page to use the same URL, the package adds a small front controller at:
+free-seo-tools/index.php
+
+That file boots WordPress for a direct request to /free-seo-tools/. Until a corresponding WordPress page is created, the parent URL is handled by WordPress (normally 404). The static child directory continues to serve its own index.html. A future WordPress page can therefore be created at /free-seo-tools/ without replacing the tool. The individual child page's index,follow and self-referencing canonical are independent of the parent's robots setting.
+
+## 8. Production package and cPanel deployment
 
 Owner-approved production URL:
 
@@ -111,13 +153,16 @@ A reproducible GitHub Actions workflow builds the production ZIP and validates:
 - All five CSS/JavaScript assets exist.
 - The dedicated static-tools sitemap contains only the production tool URL.
 
-The ZIP extracts into `public_html` and contains:
-- `free-seo-tools/technical-seo-url-checker/index.html`
-- `free-seo-tools/technical-seo-url-checker/assets/...`
-- `free-seo-tools-sitemap.xml`
+The cPanel ZIP extracts into public_html and contains:
+- free-seo-tools/index.php (future WordPress parent-page front controller)
+- free-seo-tools/technical-seo-url-checker/index.html
+- free-seo-tools/technical-seo-url-checker/assets/ (CSS and JavaScript, including reviews.js)
+- wp-content/plugins/marketlatch-tool-reviews/marketlatch-tool-reviews.php (companion plugin; copied but not activated)
+- free-seo-tools-sitemap.xml
+- CPANEL-UPLOAD-INSTRUCTIONS.md
 
-The separate sitemap is intended for standalone submission in Google Search Console. It does not replace or modify Rank Math's `sitemap_index.xml`. No `robots.txt` reference is added.
+The separate sitemap is intended for standalone submission in Google Search Console. It does not replace or modify Rank Math's sitemap_index.xml. No robots.txt reference is added.
 
-Upload instructions: `docs/CPANEL-UPLOAD-README.md`.
+Upload instructions: docs/CPANEL-UPLOAD-README.md.
 
-The package has been built and its GitHub Actions job completed successfully. It has **not** been uploaded to cPanel. No WordPress pages, Rank Math settings, sitemap index, robots.txt, .htaccess or production files were changed. After upload, inspect the live source to confirm the Organization, WebSite, author Person and WebPage IDs merge cleanly with the existing Rank Math graph.
+The package build is pending validation of the expanded review-enabled package. It has not been uploaded to cPanel. No WordPress page, Rank Math setting, sitemap index, robots.txt, root .htaccess or production file has been changed. After upload, activate the companion plugin, update the Privacy Policy, test a pending submission and compare the live schema graph with the existing Rank Math output.
