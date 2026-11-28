@@ -101,6 +101,20 @@ input::placeholder, textarea::placeholder { color: #7a8b9b; opacity: 1; }
 .status-message.is-visible { display: block; }
 .status-message[data-kind="warning"] { border-color: var(--warning-line); background: var(--warning-bg); color: #654b12; }
 .fallback-panel { border-color: #c9e7f0; }
+.source-help {
+  margin: 14px 0 18px; padding: 14px 16px; border: 1px solid #c9e6f2;
+  border-left: 4px solid var(--cyan); border-radius: 9px; background: #f1faff;
+  color: var(--navy); font-size: .9rem;
+}
+.source-help > strong { display: block; margin-bottom: 7px; color: var(--navy); }
+.source-help ol { margin: 6px 0 9px; padding-left: 22px; }
+.source-help li { margin: 5px 0; }
+.source-help p { margin: 8px 0 0; color: var(--muted); }
+.source-help kbd {
+  display: inline-block; padding: 1px 5px; border: 1px solid #c8d5e0;
+  border-radius: 4px; background: #fff; color: var(--navy);
+  font: inherit; font-size: .82em; font-weight: 750;
+}
 .fallback-intro {
   margin-bottom: 20px; padding: 15px 17px; border-left: 4px solid #32b8dc;
   border-radius: 8px; background: #f0fbff; color: #244d61;
@@ -259,12 +273,19 @@ input::placeholder, textarea::placeholder { color: #7a8b9b; opacity: 1; }
 }
 @page { size: A4; margin: 15mm; }
 @media print {
-  html, body { background: #fff !important; color: #172d45 !important; }
+  @page { size: A4; margin: 12mm; }
+  html, body { min-height: 0 !important; height: auto !important; overflow: visible !important; background: #fff !important; color: #172d45 !important; }
+  /* Print only the report panel. Hidden application sections can otherwise leave a trailing blank page. */
+  body > header, body > footer { display: none !important; }
+  body > main { display: block !important; position: static !important; width: auto !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; }
+  body > main > section:not(:has(#html-results)) { display: none !important; }
+  body > main > section:has(#html-results) { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; }
   body * { visibility: hidden !important; }
   #html-results, #html-results * { visibility: visible !important; }
   #html-results {
-    display: block !important; position: absolute; inset: 0 auto auto 0; width: 100%;
-    margin: 0; padding: 0; border: 0; border-radius: 0; background: #fff; box-shadow: none;
+    display: block !important; position: static !important; inset: auto !important; width: 100% !important;
+    height: auto !important; min-height: 0 !important; overflow: visible !important;
+    margin: 0 !important; padding: 0 !important; border: 0; border-radius: 0; background: #fff; box-shadow: none;
   }
   #html-results .export-button, #html-results .pdf-hint { display: none !important; }
   .identity-field label, .identity-field input { display: none !important; }
