@@ -244,3 +244,18 @@ Date: 2026-11-28
 - [ ] Confirm guide does not appear in the printed report.
 
 **Status: code committed to development branch; user browser QA pending.** Do not claim blank-page fix is confirmed until new PDFs are inspected.
+
+
+### Follow-up: leading blank PDF page discovered and print-flow correction
+
+Date: 2026-11-28
+
+- [x] Inspected the latest user-uploaded PDF with page rendering and PDF metadata.
+- [x] Confirmed it contains 4 A4 pages: page 1 is completely blank; pages 2–4 contain the report.
+- [x] Identified that the previous print strategy used global `visibility:hidden` and selectively re-enabled the report. Replaced this with print-layout exclusion using `display:none` for non-report sections and explicit display of the report section.
+- [x] Removed reliance on global visibility overrides and reset main/report section dimensions, margins and padding for print.
+- [ ] User must export a new PDF in Chrome to verify page 1 is no longer blank.
+- [ ] Repeat in Edge.
+- [ ] Verify no trailing blank page, no clipped cards, and footer remains attached to report content.
+
+**Status: second targeted print-flow correction committed; PDF QA remains pending.**
