@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase 7 Accuracy Regression Tests</title>
+  <style>
+    body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:36px auto;padding:0 20px;color:#10233d}
+    h1{font-size:1.6rem}.summary{padding:14px;border-radius:8px;background:#eef5fb}
+    li{padding:8px 0;border-bottom:1px solid #e5ebf1}.pass{color:#087443}.fail{color:#b42318}
+    code{background:#f1f4f7;padding:2px 5px;border-radius:4px}
+  </style>
+  <script src="../assets/js/html-inspector.js" defer></script>
+  <script defer>
+    window.addEventListener("DOMContentLoaded", () => {
+      const output = document.querySelector("#results");
+      const summary = document.querySelector("#summary");
+      const results = [];
+      const base = "https://example.com/page/";
+      const shell = (head, body = '<h1>Test heading</h1>') => `<!doctype html><html lang="en"><head>
+        <title>Accuracy test page</title><meta name="description" content="A test description">
+        <meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8">
+        ${head}</head><body>${body}<a href="/about">About</a></body></html>`;
+      const inspect = (html, baseUrl = base) => window.MarketLatchHtmlInspector.inspect(html, baseUrl);
+      const finding = (report, id) => report.findings.find(item => item.id === id);
+      const run = (name, fn) => {
+        try { fn(); results.push({name, ok:true}); }
+        catch (error) { results.push({name, ok:false, error:error.message}); }
+      };
+      const canonical = '<link rel="canonical" href="https://example.com/page/">';
+
+      run("Canonical element without href is not PASS", () => {
+        const item = finding(inspect(shell('<link rel="canonical">')), "canonical");
+        if (item.status === "PASS") throw new Error("A canonical element without href must not PASS");
+      });
+      run("Empty canonical href is not PASS", () => {
+        const item = finding(inspect(shell('<link rel="canonical" href="">')), "canonical");
+        if (item.status === "PASS") throw new Error("An empty canonical href must not PASS");
+      });
+      run("Whitespace canonical href is not PASS", () => {
+        const item = finding(inspect(shell('<link rel="canonical" href="   ">')), "canonical");
+        if (item.status === "PASS") throw new Error("A whitespace canonical href must not PASS");
+      });
+      run("Canonical without href still preserves 13 findings", () => {
+        const report = inspect(shell('<link rel="canonical">'));
+        if (report.findings.length !== 13) throw new Error("Expected 13 findings, got " + report.findings.length);
+      });
+      run("Empty robots content is REVIEW, not PASS", () => {
+        const item = finding(inspect(shell(canonical + '<meta name="robots" content="">')), "robots-meta");
+        if (item.status !== "REVIEW") throw new Error("Expected REVIEW, got " + item.status);
+      });
+      run("Whitespace-only robots content is REVIEW, not PASS", () => {
+        const item = finding(inspect(shell(canonical + '<meta name="robots" content="   ">')), "robots-meta");
+        if (item.status !== "REVIEW") throw new Error("Expected REVIEW, got " + item.status);
+      });
+      run("Empty robots declaration does not hide a valid noindex directive", () => {
+        const item = finding(inspect(shell(canonical + '<meta name="robots" content=""><meta name="googlebot" content="noindex">')), "robots-meta");
+        if (item.status !== "ISSUE") throw new Error("Expected ISSUE for googlebot noindex, got " + item.status);
+      });
+      run("Whitespace-only charset is REVIEW, not PASS", () => {
+        const item = finding(inspect(shell('<meta charset="   ">')), "charset");
+        if (item.status !== "REVIEW") throw new Error("Expected REVIEW, got " + item.status);
+      });
+      run("Empty first charset does not hide later valid charset", () => {
+        const item = finding(inspect(shell('<meta charset=""><meta charset="utf-8">')), "charset");
+        if (item.status !== "PASS" || !/utf-8/i.test(item.evidence)) throw new Error("Expected later utf-8 declaration to be used");
+      });
+      run("Empty first description does not hide later non-empty description", () => {
+        const report = inspect(shell('<meta name="description" content=""><meta name="description" content="Useful second description">'));
+        const item = finding(report, "description");
+        if (item.status !== "PASS" || !/Useful second description/.test(item.evidence)) throw new Error("Expected the later non-empty description");
+      });
+      run("Empty first viewport does not hide later non-empty viewport", () => {
+        const report = inspect(shell('<meta name="viewport" content=""><meta name="viewport" content="width=device-width, initial-scale=1">'));
+        const item = finding(report, "viewport");
+        if (item.status !== "PASS" || !/width=device-width/.test(item.evidence)) throw new Error("Expected the later non-empty viewport declaration");
+      });
+      run("Empty first Open Graph title does not hide later title", () => {
+        const report = inspect(shell('<meta property="og:title" content=""><meta property="og:title" content="Useful social title"><meta property="og:description" content="Social description">'));
+        const item = finding(report, "open-graph");
+        if (item.status !== "PASS" || !/Useful social title/.test(item.evidence)) throw new Error("Expected the later non-empty Open Graph title");
+      });
+      run("Empty first title element does not hide later non-empty title", () => {
+        const report = inspect(shell("", '<title></title><title>Usable second title</title><h1>Test heading</h1>'));
+        const item = finding(report, "title");
+        if (item.status !== "PASS" || !/Usable second title/.test(item.evidence)) throw new Error("Expected the later non-empty title element");
+      });
+      run("Duplicate canonical declarations remain ISSUE even if one is usable", () => {
+        const item = finding(inspect(shell('<link rel="canonical" href=""><link rel="canonical" href="/preferred/">')), "canonical");
+        if (item.status !== "ISSUE") throw new Error("Duplicate canonical declarations must remain ISSUE");
+      });
+      run("JSON-LD containing literal style markup remains valid JSON", () => {
+        const json = JSON.stringify({
+          "@context":"https://schema.org",
+          "@type":"Article",
+          "description":"Text containing <style>literal words</style> inside JSON"
+        });
+        const html = shell('<script type="application/ld+json">' + json + '</script>');
+        const item = finding(inspect(html), "jsonld");
+        if (item.status !== "PASS") throw new Error("Valid JSON-LD was altered before parsing; status was " + item.status);
+      });
+      run("JSON-LD containing literal iframe markup remains valid JSON", () => {
+        const json = JSON.stringify({
+          "@context":"https://schema.org",
+          "@type":"Article",
+          "description":"Text containing <iframe>literal words</iframe> inside JSON"
+        });
+        const html = shell('<script type="application/ld+json">' + json + '</script>');
+        const item = finding(inspect(html), "jsonld");
+        if (item.status !== "PASS") throw new Error("Valid JSON-LD was altered before parsing; status was " + item.status);
+      });
+
+      const passed = results.filter(item => item.ok).length;
+      summary.textContent = passed + " / " + results.length + " accuracy regression tests passed.";
+      summary.className = "summary " + (passed === results.length ? "pass" : "fail");
+      results.forEach(item => {
+        const li = document.createElement("li");
+        li.className = item.ok ? "pass" : "fail";
+        li.textContent = (item.ok ? "PASS — " : "FAIL — ") + item.name + (item.error ? ": " + item.error : "");
+        output.append(li);
+      });
+    });
+  </script>
+</head>
+<body>
+  <h1>Phase 7 — Accuracy Regression Tests</h1>
+  <p>This browser-native suite checks approved accuracy corrections and edge cases against the same HTML inspector used by the application. It intentionally runs before implementation changes so current failures can be recorded.</p>
+  <p id="summary" class="summary" role="status" aria-live="polite">Running tests…</p>
+  <ol id="results"></ol>
+</body>
+</html>
