@@ -37,7 +37,7 @@
           const report = window.MarketLatchHtmlInspector.inspect(html, baseUrl);
           const parsed = new NativeDOMParser().parseFromString(sanitizedSource, "text/html");
           const jsonLd = parsed.querySelector('script[type="application/ld+json" i]');
-          return { report, jsonLdText: jsonLd ? jsonLd.textContent : "" };
+          return { report, jsonLdText: jsonLd ? jsonLd.textContent : "", jsonLdHasSrc: jsonLd ? jsonLd.hasAttribute("src") : false };
         } finally {
           window.DOMParser = NativeDOMParser;
         }
@@ -151,10 +151,8 @@
         const json = JSON.stringify({"@context":"https://schema.org","@type":"Article","headline":"Local JSON-LD"});
         const html = shell('<script type="application/ld+json" src="https://example.invalid/remote.json">' + json + '</scr' + 'ipt>');
         const captured = inspectWithSanitizedSource(html);
-        const parsed = new DOMParser().parseFromString('<script type="application/ld+json">' + captured.jsonLdText + '</script>', "text/html");
-        if (/src\\s*=/i.test(captured.jsonLdText)) throw new Error("JSON-LD text unexpectedly contains a src attribute");
-        const original = new DOMParser().parseFromString(html, "text/html").querySelector('script[type="application/ld+json" i]');
-        if (!original || !JSON.parse(captured.jsonLdText).headline) throw new Error("JSON-LD content was not preserved");
+        if (captured.jsonLdHasSrc) throw new Error("Remote src attribute remained on the sanitized JSON-LD script");
+        if (!JSON.parse(captured.jsonLdText).headline) throw new Error("JSON-LD content was not preserved");
       });
 
       const passed = results.filter(item => item.ok).length;
