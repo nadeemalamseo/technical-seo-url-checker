@@ -153,7 +153,7 @@ These caveats do not invalidate the 28/28 regression result or the workflows exp
 ## 8. Production and release safety
 
 - All implementation work described here remains on `work/browser-rebuild-phase-1`.
-- The latest inspected comparison reported the development branch **112 commits ahead and 0 commits behind** `main`.
+- The latest inspected comparison reported the development branch **0 commits behind; the development branch remains ahead of main (the ahead count is snapshot-dependent)** `main`.
 - `main` remains unchanged by this work.
 - No merge, deployment, publication, cPanel upload, WordPress change or production configuration change was performed.
 - This QA record does not authorize release. Merge/deployment requires the user's separate explicit approval.
