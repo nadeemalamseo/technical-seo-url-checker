@@ -18,9 +18,9 @@
       const results = [];
       const base = "https://example.com/page/";
       const shell = (head, body = '<h1>Test heading</h1>') => `<!doctype html><html lang="en"><head>
-        <title>Accuracy test page</title><meta name="description" content="A test description">
-        <meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8">
-        ${head}</head><body>${body}<a href="/about">About</a></body></html>`;
+        <title>Accuracy test page</title>${head}
+        <meta name="description" content="A test description">
+        <meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8"></head><body>${body}<a href="/about">About</a></body></html>`;
       const inspect = (html, baseUrl = base) => window.MarketLatchHtmlInspector.inspect(html, baseUrl);
       const finding = (report, id) => report.findings.find(item => item.id === id);
       const run = (name, fn) => {
@@ -81,7 +81,7 @@
         if (item.status !== "PASS" || !/Useful social title/.test(item.evidence)) throw new Error("Expected the later non-empty Open Graph title");
       });
       run("Empty first title element does not hide later non-empty title", () => {
-        const report = inspect(shell("", '<title></title><title>Usable second title</title><h1>Test heading</h1>'));
+        const report = inspect('<!doctype html><html lang="en"><head><title></title><title>Usable second title</title><meta name="description" content="Description"><meta name="viewport" content="width=device-width"><meta charset="utf-8"></head><body><h1>Test heading</h1></body></html>');
         const item = finding(report, "title");
         if (item.status !== "PASS" || !/Usable second title/.test(item.evidence)) throw new Error("Expected the later non-empty title element");
       });
