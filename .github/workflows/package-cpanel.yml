@@ -1,0 +1,163 @@
+name: Build cPanel Upload Package
+
+on:
+  push:
+    branches:
+      - work/browser-rebuild-phase-1
+    paths:
+      - "index.html"
+      - "assets/**"
+      - "docs/SEO-IMPLEMENTATION-RECORD.md"
+      - ".github/workflows/package-cpanel.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Validate and package static cPanel files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+
+      - name: Validate production copy and build ZIP
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from datetime import datetime, timezone
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import html
+          import json
+          import os
+          import re
+          import shutil
+          import xml.etree.ElementTree as ET
+
+          root = Path.cwd()
+          runner_temp = Path(os.environ["RUNNER_TEMP"])
+          production_url = "https://marketlatch.com/free-seo-tools/technical-seo-url-checker/"
+          package_root = runner_temp / "marketlatch-cpanel-package"
+          tool_root = package_root / "free-seo-tools" / "technical-seo-url-checker"
+          tool_root.mkdir(parents=True, exist_ok=True)
+
+          source_html = (root / "index.html").read_text(encoding="utf-8")
+          expected_preview_robots = '<meta name="robots" content="noindex,follow">'
+          production_robots = '<meta name="robots" content="index,follow">'
+          canonical = f'<link rel="canonical" href="{production_url}">'
+          og_url = f'<meta property="og:url" content="{production_url}">'
+
+          assert source_html.count(expected_preview_robots) == 1, "Development preview must have one noindex,follow robots tag."
+          assert source_html.count(canonical) == 1, "Canonical must point to the approved production URL."
+          assert source_html.count(og_url) == 1, "Open Graph URL must match the production canonical."
+
+          production_html = source_html.replace(expected_preview_robots, production_robots, 1)
+          assert production_html.count(production_robots) == 1
+          assert "https://nadeemalamseo.github.io/technical-seo-url-checker/" not in production_html, "Temporary GitHub Pages URL must not remain in production HTML."
+
+          # Validate JSON-LD source before packaging.
+          jsonld_blocks = re.findall(
+              r'<script\s+type=["\\']application/ld\+json["\\']\s*>(.*?)</script>',
+              production_html,
+              flags=re.IGNORECASE | re.DOTALL,
+          )
+          assert len(jsonld_blocks) == 1, f"Expected one JSON-LD graph, found {len(jsonld_blocks)}."
+          graph_doc = json.loads(jsonld_blocks[0])
+          assert graph_doc.get("@context") == "https://schema.org"
+          graph = graph_doc.get("@graph", [])
+          by_type = {node.get("@type"): node for node in graph}
+          required_types = {"Organization", "Person", "WebSite", "WebPage"}
+          assert required_types.issubset(by_type), f"Missing required entity types: {required_types - set(by_type)}"
+
+          organization = by_type["Organization"]
+          person = by_type["Person"]
+          website = by_type["WebSite"]
+          webpage = by_type["WebPage"]
+
+          assert organization["@id"] == "https://marketlatch.com/#organization"
+          assert person["@id"] == "https://marketlatch.com/author/marketlatch/"
+          assert website["@id"] == "https://marketlatch.com/#website"
+          assert webpage["@id"] == production_url + "#webpage"
+          assert organization.get("founder", {}).get("@id") == person["@id"]
+          assert person.get("worksFor", {}).get("@id") == organization["@id"]
+          assert website.get("publisher", {}).get("@id") == organization["@id"]
+          assert webpage.get("isPartOf", {}).get("@id") == website["@id"]
+          assert webpage.get("publisher", {}).get("@id") == organization["@id"]
+          assert webpage.get("author", {}).get("@id") == person["@id"]
+          assert webpage.get("url") == production_url
+          assert production_robots in production_html
+          assert "SoftwareApplication" not in [str(x.get("@type")) for x in graph]
+          assert "FAQPage" not in [str(x.get("@type")) for x in graph]
+
+          # Ensure the page's primary and secondary content is present and sensible.
+          body = re.search(r"<body\\b[^>]*>(.*?)</body>", production_html, flags=re.IGNORECASE | re.DOTALL)
+          assert body, "Missing HTML body."
+          body_text = body.group(1)
+          body_text = re.sub(r"<script\\b.*?</script>", " ", body_text, flags=re.IGNORECASE | re.DOTALL)
+          body_text = re.sub(r"<style\\b.*?</style>", " ", body_text, flags=re.IGNORECASE | re.DOTALL)
+          body_text = re.sub(r"<[^>]+>", " ", body_text)
+          body_text = html.unescape(body_text).lower()
+          words = re.findall(r"[a-z0-9]+(?:[’'\\-][a-z0-9]+)*", body_text)
+          primary_count = len(re.findall(r"technical seo checker", body_text))
+          density = (primary_count / max(len(words), 1)) * 100
+          assert 0.50 <= density <= 0.60, f"Primary keyword density {density:.3f}% is outside the requested editorial range."
+
+          assert len(re.findall(r'class=["\\']check-item["\\']', production_html)) == 13, "Expected 13 check cards."
+          assert len(re.findall(r"<h1\\b", production_html, flags=re.IGNORECASE)) == 1, "Expected exactly one H1."
+
+          required_files = [
+              "assets/css/styles.css",
+              "assets/js/app.js",
+              "assets/js/html-inspector.js",
+              "assets/js/live-checker.js",
+              "assets/js/motion.js",
+          ]
+          for relative in required_files:
+              source = root / relative
+              assert source.is_file(), f"Required asset is missing: {relative}"
+              destination = tool_root / relative
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(source, destination)
+
+          (tool_root / "index.html").write_text(production_html, encoding="utf-8")
+
+          # Create a separate sitemap for static tools only. Rank Math's sitemap is not part of this package.
+          sitemap = ET.Element(
+              "urlset",
+              {"xmlns": "http://www.sitemaps.org/schemas/sitemap/0.9"},
+          )
+          item = ET.SubElement(sitemap, "url")
+          ET.SubElement(item, "loc").text = production_url
+          ET.SubElement(item, "lastmod").text = datetime.now(timezone.utc).date().isoformat()
+          ET.indent(sitemap, space="  ")
+          sitemap_path = package_root / "free-seo-tools-sitemap.xml"
+          ET.ElementTree(sitemap).write(sitemap_path, encoding="utf-8", xml_declaration=True)
+
+          # Validate generated sitemap and confirm it contains the single production URL.
+          parsed_sitemap = ET.parse(sitemap_path)
+          ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          locs = [node.text for node in parsed_sitemap.findall(".//sm:loc", ns)]
+          assert locs == [production_url], f"Unexpected sitemap locations: {locs}"
+
+          zip_path = runner_temp / "marketlatch-technical-seo-url-checker-cpanel.zip"
+          with ZipFile(zip_path, "w", ZIP_DEFLATED) as archive:
+              for file in package_root.rglob("*"):
+                  if file.is_file():
+                      archive.write(file, file.relative_to(package_root).as_posix())
+
+          print(f"Production page validated: {production_url}")
+          print(f"JSON-LD entities: {', '.join(sorted(required_types))}")
+          print(f"Primary phrase occurrences: {primary_count}; visible words: {len(words)}; density: {density:.3f}%")
+          print(f"Static sitemap entries: {len(locs)}")
+          print(f"ZIP created: {zip_path} ({zip_path.stat().st_size} bytes)")
+          PY
+
+      - name: Upload cPanel package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: marketlatch-technical-seo-url-checker-cpanel
+          path: ${{ runner.temp }}/marketlatch-technical-seo-url-checker-cpanel.zip
+          if-no-files-found: error
+          retention-days: 14
