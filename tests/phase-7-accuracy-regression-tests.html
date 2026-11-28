@@ -95,7 +95,7 @@
           "@type":"Article",
           "description":"Text containing <style>literal words</style> inside JSON"
         });
-        const html = shell('<script type="application/ld+json">' + json + '</script>');
+        const html = shell('<scr' + 'ipt type="application/ld+json">' + json + '<' + '/scr' + 'ipt>');
         const item = finding(inspect(html), "jsonld");
         if (item.status !== "PASS") throw new Error("Valid JSON-LD was altered before parsing; status was " + item.status);
       });
@@ -105,7 +105,7 @@
           "@type":"Article",
           "description":"Text containing <iframe>literal words</iframe> inside JSON"
         });
-        const html = shell('<script type="application/ld+json">' + json + '</script>');
+        const html = shell('<scr' + 'ipt type="application/ld+json">' + json + '<' + '/scr' + 'ipt>');
         const item = finding(inspect(html), "jsonld");
         if (item.status !== "PASS") throw new Error("Valid JSON-LD was altered before parsing; status was " + item.status);
       });
