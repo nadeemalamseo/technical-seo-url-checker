@@ -90,6 +90,30 @@ final class MarketLatch_Tool_Reviews {
 	}
 
 	public static function get_reviews() {
+		// Count every approved user review so the displayed average stays accurate
+		// as the archive grows. Only the latest MAX_REVIEWS are returned to visitors.
+		$all_user_review_ids = get_posts(
+			array(
+				'post_type'              => self::POST_TYPE,
+				'post_status'            => 'publish',
+				'posts_per_page'         => -1,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+				'meta_query'             => array(
+					array(
+						'key'   => '_mltr_tool',
+						'value' => self::TOOL_SLUG,
+				),
+					array(
+						'key'   => '_mltr_reviewer_type',
+						'value' => 'tool_user',
+				),
+			),
+		)
+		);
+
 		$user_posts = get_posts(
 			array(
 				'post_type'              => self::POST_TYPE,
@@ -103,13 +127,13 @@ final class MarketLatch_Tool_Reviews {
 					array(
 						'key'   => '_mltr_tool',
 						'value' => self::TOOL_SLUG,
-					),
+				),
 					array(
 						'key'   => '_mltr_reviewer_type',
-						'value' => 'tool_user',
-					),
+					'value' => 'tool_user',
 				),
-			)
+			),
+		)
 		);
 
 		$developer_posts = get_posts(
@@ -136,8 +160,16 @@ final class MarketLatch_Tool_Reviews {
 
 		$user_reviews     = array();
 		$developer_notes  = array();
-		$rating_total     = 0;
-		$rating_count     = 0;
+		$rating_total = 0;
+		$rating_count = 0;
+
+		foreach ( $all_user_review_ids as $review_id ) {
+			$rating = (int) get_post_meta( $review_id, '_mltr_rating', true );
+			if ( $rating >= 1 && $rating <= 5 ) {
+				$rating_total += $rating;
+				$rating_count++;
+			}
+		}
 
 		foreach ( $user_posts as $post ) {
 			$rating = (int) get_post_meta( $post->ID, '_mltr_rating', true );
@@ -149,13 +181,11 @@ final class MarketLatch_Tool_Reviews {
 			$body = wp_strip_all_tags( $post->post_content, true );
 
 			$user_reviews[] = array(
-				'name'  => $name ? $name : 'Tool user',
-				'rating'=> $rating,
-				'body'  => $body,
-				'date'  => get_the_date( 'c', $post ),
+				'name'   => $name ? $name : 'Tool user',
+				'rating' => $rating,
+				'body'   => $body,
+				'date'   => get_the_date( 'c', $post ),
 			);
-			$rating_total += $rating;
-			$rating_count++;
 		}
 
 		foreach ( $developer_posts as $post ) {
@@ -218,6 +248,9 @@ final class MarketLatch_Tool_Reviews {
 			'description'       => 'A free browser-based technical SEO checker for inspecting 13 source-level signals on one page, with local HTML inspection and a PDF report.',
 			'applicationCategory'=> 'BusinessApplication',
 			'operatingSystem'   => 'Any modern web browser',
+			'provider'          => array(
+				'@id' => 'https://marketlatch.com/#organization',
+			),
 			'offers'            => array(
 				'@type'         => 'Offer',
 				'price'         => '0',
@@ -300,6 +333,10 @@ final class MarketLatch_Tool_Reviews {
 		$name = trim( $name );
 		$body = isset( $params['review'] ) ? sanitize_textarea_field( $params['review'] ) : '';
 		$body = trim( $body );
+
+		if ( strlen( $request->get_body() ) > 10000 ) {
+			return self::response( array( 'message' => 'The submission is too large. Please shorten your feedback.' ), 413 );
+		}
 		$type = isset( $params['reviewer_type'] ) ? sanitize_key( $params['reviewer_type'] ) : '';
 		$consent = ! empty( $params['consent'] );
 
