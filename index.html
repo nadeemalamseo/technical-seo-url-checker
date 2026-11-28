@@ -73,6 +73,17 @@
         <strong>Why is this option here?</strong>
         Some websites block cross-origin browser access. That restriction does not mean the page has an SEO problem. If a live request is blocked, times out or returns an unreadable response, this panel is brought into view automatically so you can continue with page source.
       </div>
+      <div class="source-help" aria-labelledby="source-help-heading">
+        <strong id="source-help-heading">How to copy the HTML from any page</strong>
+        <ol>
+          <li>Open the page you want to inspect in a new browser tab.</li>
+          <li>Right-click anywhere on that page and choose <strong>View page source</strong>. You can also press <kbd>Ctrl</kbd> + <kbd>U</kbd>.</li>
+          <li>In the source tab, press <kbd>Ctrl</kbd> + <kbd>A</kbd> to select all, then <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy.</li>
+          <li>Return to this tool, click inside the <strong>Paste HTML source</strong> box and press <kbd>Ctrl</kbd> + <kbd>V</kbd>.</li>
+          <li>Click <strong>Analyze HTML</strong> to inspect the page source.</li>
+        </ol>
+        <p><strong>Beginner tip:</strong> Copy the source from the page you want to audit—not the browser's address bar or the visible webpage text. You can also save the source as an HTML file and use <strong>Choose HTML file</strong>.</p>
+      </div>
       <form id="html-form" novalidate>
         <label class="field-label" for="html-source">Paste HTML source</label>
         <textarea id="html-source" name="html" spellcheck="false" placeholder="Paste the page source here (maximum 2 MiB)." aria-describedby="html-help"></textarea>
