@@ -273,7 +273,7 @@ input::placeholder, textarea::placeholder { color: #7a8b9b; opacity: 1; }
 }
 @page { size: A4; margin: 15mm; }
 @media print {
-  @page { size: A4; margin: 12mm; }
+  @page { size: A4; margin: 9mm; }
   html, body { display: block !important; min-height: 0 !important; height: auto !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; background: #fff !important; color: #172d45 !important; }
   /* Remove non-report content from print layout instead of hiding it with visibility. */
   body > header, body > footer, body > .hero, body > .skip-link { display: none !important; }
@@ -289,13 +289,17 @@ input::placeholder, textarea::placeholder { color: #7a8b9b; opacity: 1; }
     height: auto !important; min-height: 0 !important; overflow: visible !important;
     margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important;
   }
+  #html-results {
+    font-size: .94em;
+    line-height: 1.38;
+  }
   #html-results .export-button, #html-results .pdf-hint { display: none !important; }
   .identity-field label, .identity-field input { display: none !important; }
   .identity-preview:not([hidden]) { display: block !important; }
   .identity-preview[hidden] { display: none !important; }
   .report-identity {
     print-color-adjust: exact; -webkit-print-color-adjust: exact;
-    break-inside: avoid; border-radius: 0; padding: 18px;
+    break-inside: avoid; border-radius: 0; padding: 12px;
   }
   .report-meta-item, .report-summary-card, .finding-status, .report-disclaimer {
     print-color-adjust: exact; -webkit-print-color-adjust: exact;
@@ -310,9 +314,12 @@ input::placeholder, textarea::placeholder { color: #7a8b9b; opacity: 1; }
   .report-disclaimer { margin-top: 10px; padding: 8px 10px; font-size: .78rem; }
   .report-limitations li { margin: 3px 0; }
   .finding-list { gap: 5px; }
-  .finding-card { padding: 9px 11px; }
-  .finding-evidence { margin-top: 6px; margin-bottom: 3px; }
-  .report-identity { margin-bottom: 14px; padding: 14px; }
-  .report-summary { margin-bottom: 12px; gap: 7px; }
+  .finding-card { padding: 7px 9px; }
+  .finding-list { gap: 4px; }
+  .finding-evidence { margin-top: 4px; margin-bottom: 2px; }
+  .report-identity { margin-bottom: 9px; padding: 12px; }
+  .report-summary { margin-bottom: 8px; gap: 6px; }
+  .report-disclaimer { margin-top: 7px; padding: 6px 8px; font-size: .74rem; }
+  .report-footer { margin-top: 7px; padding-top: 5px; gap: 2px 7px; }
   a { color: inherit; text-decoration: none; }
 }
