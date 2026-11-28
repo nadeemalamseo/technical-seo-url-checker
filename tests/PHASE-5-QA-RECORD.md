@@ -219,3 +219,28 @@ Date: 2026-11-28
 - [ ] Confirm long names and evidence remain readable and finding cards are not clipped.
 
 **Status: print CSS refinement committed; browser PDF verification pending.** This is a targeted attempt, not a claim that the blank page is fixed until the new exports are inspected.
+
+
+### PDF blank-page isolation and beginner HTML-source guidance
+
+Date: 2026-11-28
+
+#### User-reported issues
+- Latest exported PDF still contained one completely blank trailing page.
+- HTML Inspection needed beginner-friendly instructions explaining how a website owner can copy page source.
+
+#### Changes committed
+- [x] Print layout now hides the site header/footer and all main sections except the section containing `#html-results`.
+- [x] Report results container is returned to normal static print flow instead of absolute positioning.
+- [x] Print document height/overflow is normalized to reduce trailing blank pages caused by hidden application layout.
+- [x] Added visible beginner steps: open target page, right-click > View page source (or Ctrl+U), Ctrl+A, Ctrl+C, return to tool, paste with Ctrl+V, Analyze HTML.
+- [x] Added note explaining that users should copy page source rather than visible page text, with HTML-file upload as an alternative.
+
+#### Browser verification pending
+- [ ] User exports PDF in Chrome and confirms no blank trailing page.
+- [ ] User exports PDF in Edge and confirms no blank trailing page.
+- [ ] Confirm no clipping and finding cards remain readable across page boundaries.
+- [ ] Confirm the new source-copy guide is visible and understandable at desktop and mobile widths.
+- [ ] Confirm guide does not appear in the printed report.
+
+**Status: code committed to development branch; user browser QA pending.** Do not claim blank-page fix is confirmed until new PDFs are inspected.
