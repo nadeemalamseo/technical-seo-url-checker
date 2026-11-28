@@ -23,6 +23,25 @@
         <meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8"></head><body>${body}<a href="/about">About</a></body></html>`;
       const inspect = (html, baseUrl = base) => window.MarketLatchHtmlInspector.inspect(html, baseUrl);
       const finding = (report, id) => report.findings.find(item => item.id === id);
+      const inspectWithSanitizedSource = (html, baseUrl = base) => {
+        const NativeDOMParser = window.DOMParser;
+        let sanitizedSource = "";
+        function CapturingDOMParser() {
+          this.parseFromString = (source, mimeType) => {
+            sanitizedSource = source;
+            return new NativeDOMParser().parseFromString(source, mimeType);
+          };
+        }
+        window.DOMParser = CapturingDOMParser;
+        try {
+          const report = window.MarketLatchHtmlInspector.inspect(html, baseUrl);
+          const parsed = new NativeDOMParser().parseFromString(sanitizedSource, "text/html");
+          const jsonLd = parsed.querySelector('script[type="application/ld+json" i]');
+          return { report, jsonLdText: jsonLd ? jsonLd.textContent : "" };
+        } finally {
+          window.DOMParser = NativeDOMParser;
+        }
+      };
       const run = (name, fn) => {
         try { fn(); results.push({name, ok:true}); }
         catch (error) { results.push({name, ok:false, error:error.message}); }
@@ -109,6 +128,23 @@
         const html = shell('<scr' + 'ipt type="application/ld+json">' + json + '<' + '/scr' + 'ipt>');
         const item = finding(inspect(html), "jsonld");
         if (item.status !== "PASS") throw new Error("Valid JSON-LD was altered before parsing; status was " + item.status);
+      });
+
+      run("Sanitizer preserves literal style markup inside JSON-LD", () => {
+        const description = "Text containing <style>literal words</style> inside JSON";
+        const json = JSON.stringify({"@context":"https://schema.org","@type":"Article",description});
+        const html = shell('<scr' + 'ipt type="application/ld+json">' + json + '<' + '/scr' + 'ipt>');
+        const captured = inspectWithSanitizedSource(html);
+        const scriptData = JSON.parse(captured.jsonLdText);
+        if (scriptData.description !== description) throw new Error("Sanitizer changed JSON-LD description to: " + scriptData.description);
+      });
+      run("Sanitizer preserves literal iframe markup inside JSON-LD", () => {
+        const description = "Text containing <iframe>literal words</iframe> inside JSON";
+        const json = JSON.stringify({"@context":"https://schema.org","@type":"Article",description});
+        const html = shell('<scr' + 'ipt type="application/ld+json">' + json + '<' + '/scr' + 'ipt>');
+        const captured = inspectWithSanitizedSource(html);
+        const scriptData = JSON.parse(captured.jsonLdText);
+        if (scriptData.description !== description) throw new Error("Sanitizer changed JSON-LD description to: " + scriptData.description);
       });
 
       const passed = results.filter(item => item.ok).length;
