@@ -1020,3 +1020,10 @@ input[type="url"]:focus, textarea:focus {
     transition-delay: 0ms !important;
   }
 }
+
+
+/* Keep multipage PDF output from being clipped by on-screen card styling. */
+@media print {
+  .panel, .content-section { overflow: visible !important; }
+  body > main > section:has(#html-results)::before { display: none !important; }
+}
