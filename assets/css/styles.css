@@ -1361,13 +1361,12 @@ html.motion-ready .check-item:nth-child(3n) { transition-delay: .09s; }
   line-height: 1;
   pointer-events: none;
 }
-.review-rating-options label:has(input:checked) {
+.review-rating-options label.is-selected {
   border-color: #d69a24;
   background: #fff8e8;
 }
-.review-rating-options label:has(input:checked) > span:not(.visually-hidden),
-.review-rating-options label:has(input:checked) ~ label > span:not(.visually-hidden) {
-  color: #d69a24;
+.review-rating-options label.is-selected > span:not(.visually-hidden) {
+  color: #bd8010;
 }
 .review-rating-options label:has(input:focus-visible) {
   outline: 3px solid rgba(79,216,255,.65);
