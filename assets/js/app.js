@@ -135,6 +135,8 @@
   clearButton.addEventListener("click",()=>{if(activeRequest){activeRequest.abort();activeRequest=null;}urlInput.value="";hideStatus(urlStatus);liveEvidence.replaceChildren();liveEvidence.hidden=true;htmlPanel.classList.remove("fallback-highlight");setBusy(false);urlInput.focus();});
   htmlForm.addEventListener("submit",async(event)=>{
     event.preventDefault();hideStatus(htmlStatus);
+    htmlResults.replaceChildren();htmlResults.hidden=true;
+    ["pass","review","issue","not-checked"].forEach(key=>document.querySelector("#count-"+key).textContent="—");
     try{
       let source="";const file=fileInput.files&&fileInput.files[0];
       if(file){const fileError=validateHtmlFile(file);if(fileError)throw new Error(fileError);source=await file.text();}else source=htmlInput.value;
