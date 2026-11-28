@@ -58,7 +58,8 @@
         if (item.status !== "ISSUE") throw new Error("Expected ISSUE for googlebot noindex, got " + item.status);
       });
       run("Whitespace-only charset is REVIEW, not PASS", () => {
-        const item = finding(inspect(shell('<meta charset="   ">')), "charset");
+        const html = '<!doctype html><html lang="en"><head><title>Charset test</title><meta charset="   "><meta name="description" content="Description"><meta name="viewport" content="width=device-width"></head><body><h1>Test heading</h1></body></html>';
+        const item = finding(inspect(html), "charset");
         if (item.status !== "REVIEW") throw new Error("Expected REVIEW, got " + item.status);
       });
       run("Empty first charset does not hide later valid charset", () => {
