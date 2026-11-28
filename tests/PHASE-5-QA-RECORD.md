@@ -273,3 +273,17 @@ Date: 2026-11-28
 - [ ] Repeat in Edge after Chrome passes.
 
 **Status: site-chrome removal committed; final PDF visual verification pending.**
+
+
+### Final branded PDF pagination verification — Chrome and Edge
+
+Date: 2026-11-28
+
+- [x] User confirmed the final three-page PDF layout is correct in Chrome.
+- [x] User independently confirmed the same PDF layout is correct in Microsoft Edge.
+- [x] No blank opening or trailing page reported.
+- [x] No website hero or navigation appears in the client PDF.
+- [x] Report content and MarketLatch attribution appear in the expected order.
+- [x] All 13 findings remain present in the latest inspected PDF.
+
+**PDF print layout status: browser QA passed in Chrome and Edge, based on user confirmation and inspection of the uploaded three-page PDF.**
