@@ -8,6 +8,10 @@ on:
       - "index.html"
       - "assets/**"
       - "docs/SEO-IMPLEMENTATION-RECORD.md"
+      - "assets/js/reviews.js"
+      - "wordpress-plugin/**"
+      - "deployment/**"
+      - "docs/CPANEL-UPLOAD-README.md"
       - ".github/workflows/package-cpanel.yml"
   workflow_dispatch:
 
@@ -21,6 +25,17 @@ jobs:
     steps:
       - name: Check out development branch
         uses: actions/checkout@v4
+
+      - name: Set up PHP for plugin syntax validation
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+
+      - name: Lint WordPress plugin and directory front controller
+        run: |
+          php -l wordpress-plugin/marketlatch-tool-reviews/marketlatch-tool-reviews.php
+          php -l deployment/free-seo-tools/index.php
 
       - name: Validate production copy and build ZIP
         shell: bash
@@ -90,6 +105,7 @@ jobs:
           assert production_robots in production_html
           assert "SoftwareApplication" not in [str(x.get("@type")) for x in graph]
           assert "FAQPage" not in [str(x.get("@type")) for x in graph]
+          assert "Review" not in [str(x.get("@type")) for x in graph], "No review schema may be embedded in static HTML before genuine moderated reviews exist."
 
           # Ensure the page's primary and secondary content is present and sensible.
           body = re.search(r"""<body\b[^>]*>(.*?)</body>""", production_html, flags=re.IGNORECASE | re.DOTALL)
@@ -106,6 +122,10 @@ jobs:
 
           assert len(re.findall(r"""class=["']check-item["']""", production_html)) == 13, "Expected 13 check cards."
           assert len(re.findall(r"""<h1\b""", production_html, flags=re.IGNORECASE)) == 1, "Expected exactly one H1."
+          assert 'id="tool-review-form"' in production_html, "Missing moderated review form."
+          assert 'id="tool-user-review-list"' in production_html, "Missing public tool-user review list."
+          assert 'id="tool-developer-feedback-list"' in production_html, "Missing separate developer feedback list."
+          assert 'assets/js/reviews.js' in production_html, "Missing review display/submission script."
 
           required_files = [
               "assets/css/styles.css",
@@ -113,6 +133,7 @@ jobs:
               "assets/js/html-inspector.js",
               "assets/js/live-checker.js",
               "assets/js/motion.js",
+              "assets/js/reviews.js",
           ]
           for relative in required_files:
               source = root / relative
@@ -122,6 +143,31 @@ jobs:
               shutil.copy2(source, destination)
 
           (tool_root / "index.html").write_text(production_html, encoding="utf-8")
+
+          # Include the parent path front controller so a future WordPress page at
+          # /free-seo-tools/ can coexist with static child tool directories.
+          parent_index = root / "deployment" / "free-seo-tools" / "index.php"
+          assert parent_index.is_file(), "Missing parent directory WordPress front controller."
+          parent_destination = package_root / "free-seo-tools" / "index.php"
+          parent_destination.parent.mkdir(parents=True, exist_ok=True)
+          shutil.copy2(parent_index, parent_destination)
+
+          # Include the WordPress companion plugin. It is copied, not activated.
+          plugin_source = root / "wordpress-plugin" / "marketlatch-tool-reviews" / "marketlatch-tool-reviews.php"
+          assert plugin_source.is_file(), "Missing MarketLatch Tool Reviews plugin."
+          plugin_destination = package_root / "wp-content" / "plugins" / "marketlatch-tool-reviews" / "marketlatch-tool-reviews.php"
+          plugin_destination.parent.mkdir(parents=True, exist_ok=True)
+          shutil.copy2(plugin_source, plugin_destination)
+
+          upload_readme = root / "docs" / "CPANEL-UPLOAD-README.md"
+          assert upload_readme.is_file(), "Missing cPanel upload instructions."
+          shutil.copy2(upload_readme, package_root / "CPANEL-UPLOAD-INSTRUCTIONS.md")
+
+          # Guard review integrity: developer/QA feedback stays outside user ratings.
+          plugin_text = plugin_source.read_text(encoding="utf-8")
+          assert "'developer_qa'" in plugin_text and "'tool_user'" in plugin_text
+          assert "self::build_software_schema( $user_reviews, $summary )" in plugin_text
+          assert "does not add to the public user star average" in plugin_text
 
           # Create a separate sitemap for static tools only. Rank Math's sitemap is not part of this package.
           sitemap = ET.Element(
@@ -151,6 +197,8 @@ jobs:
           print(f"JSON-LD entities: {', '.join(sorted(required_types))}")
           print(f"Primary phrase occurrences: {primary_count}; visible words: {len(words)}; density: {density:.3f}%")
           print(f"Static sitemap entries: {len(locs)}")
+          print("Review form + separate developer/QA feedback UI: validated")
+          print("WordPress plugin and future directory front controller: included")
           print(f"ZIP created: {zip_path} ({zip_path.stat().st_size} bytes)")
           PY
 
