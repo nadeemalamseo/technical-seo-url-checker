@@ -165,6 +165,14 @@
     }
   };
 
+  const updateRatingVisual = () => {
+    const selectedIndex = ratingInputs.findIndex((input) => input.checked);
+    ratingInputs.forEach((input, index) => {
+      const label = input.closest("label");
+      if (label) label.classList.toggle("is-selected", selectedIndex >= 0 && index <= selectedIndex);
+    });
+  };
+
   const toggleRating = () => {
     const isUser = typeSelect.value === "tool_user";
     ratingFieldset.hidden = !isUser;
@@ -172,7 +180,10 @@
       input.required = isUser;
       if (!isUser) input.checked = false;
     });
+    updateRatingVisual();
   };
+
+  ratingInputs.forEach((input) => input.addEventListener("change", updateRatingVisual));
 
   typeSelect.addEventListener("change", toggleRating);
   toggleRating();
