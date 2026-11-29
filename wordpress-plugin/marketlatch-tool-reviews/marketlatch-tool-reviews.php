@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MarketLatch Tool Reviews
  * Description: Moderated reviews and developer feedback for MarketLatch static tools.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: MarketLatch
  * License: GPL-2.0-or-later
  */
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class MarketLatch_Tool_Reviews {
-	const VERSION      = '1.1.1';
+	const VERSION      = '1.1.2';
 	const MAX_BODY_BYTES = 10000;
 	const SUMMARY_CACHE_TTL = 300;
 	const POST_TYPE    = 'ml_tool_review';
@@ -20,6 +20,8 @@ final class MarketLatch_Tool_Reviews {
 	const TOOL_SLUG    = 'technical-seo-url-checker';
 	const TOOL_URL     = 'https://marketlatch.com/free-seo-tools/technical-seo-url-checker/';
 	const TOOL_NAME    = 'MarketLatch Technical SEO URL Checker';
+	const CONSENT_VERSION = '2026-11-29-v1';
+	const CONSENT_TEXT = 'I confirm this feedback reflects my own experience or testing, and I allow MarketLatch to publish it with the display name above after moderation.';
 	const MAX_REVIEWS  = 40;
 	const RATE_LIMIT   = 5;
 	const RATE_LIMIT_LOCK_STALE_AFTER = 30;
@@ -500,6 +502,10 @@ final class MarketLatch_Tool_Reviews {
 		update_post_meta( $post_id, '_mltr_reviewer_name', $name );
 		update_post_meta( $post_id, '_mltr_reviewer_type', $type );
 		update_post_meta( $post_id, '_mltr_rating', $rating );
+		update_post_meta( $post_id, '_mltr_consent_given', '1' );
+		update_post_meta( $post_id, '_mltr_consent_version', self::CONSENT_VERSION );
+		update_post_meta( $post_id, '_mltr_consent_text', self::CONSENT_TEXT );
+		update_post_meta( $post_id, '_mltr_consent_at_utc', current_time( 'mysql', true ) );
 		return self::response(
 			array( 'message' => 'Thank you. Your feedback has been received and will appear after MarketLatch moderation.' ),
 			202
@@ -541,11 +547,21 @@ final class MarketLatch_Tool_Reviews {
 		$type = get_post_meta( $post->ID, '_mltr_reviewer_type', true );
 		$tool = get_post_meta( $post->ID, '_mltr_tool', true );
 		$rating = (int) get_post_meta( $post->ID, '_mltr_rating', true );
+		$consent_given = get_post_meta( $post->ID, '_mltr_consent_given', true );
+		$consent_version = get_post_meta( $post->ID, '_mltr_consent_version', true );
+		$consent_text = get_post_meta( $post->ID, '_mltr_consent_text', true );
+		$consent_at_utc = get_post_meta( $post->ID, '_mltr_consent_at_utc', true );
 
 		echo '<p><strong>Display name:</strong><br>' . esc_html( $name ) . '</p>';
 		echo '<p><strong>Feedback type:</strong><br>' . esc_html( 'developer_qa' === $type ? 'Developer / QA feedback' : 'Tool user review' ) . '</p>';
 		echo '<p><strong>Rating:</strong><br>' . esc_html( 'tool_user' === $type && $rating ? $rating . ' / 5' : 'Not counted in user rating' ) . '</p>';
 		echo '<p><strong>Tool:</strong><br>' . esc_html( $tool ) . '</p>';
+		if ( '1' === $consent_given && $consent_version && $consent_at_utc ) {
+			echo '<p><strong>Publication consent:</strong><br>' . esc_html( 'Recorded (' . $consent_version . ') at ' . $consent_at_utc . ' UTC' ) . '</p>';
+			echo '<p><strong>Consent wording recorded:</strong><br>' . esc_html( $consent_text ) . '</p>';
+		} else {
+			echo '<p><strong>Publication consent:</strong><br>No recorded consent snapshot. Do not publish until the consent record has been reviewed.</p>';
+		}
 		echo '<p>Submissions remain pending until an administrator publishes them. The reviewer role is self-reported and should be checked before publication. Developer / QA feedback does not add to the public user star average or SoftwareApplication review schema.</p>';
 	}
 }
