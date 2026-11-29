@@ -274,7 +274,7 @@ jobs:
           assert 'id="tool-developer-feedback-list"' in source_html
 
           jsonld_blocks = re.findall(
-              r"""<script\\s+type=["']application/ld\\+json["']\\s*>(.*?)</script>""",
+              r"""<script\s+type=["']application/ld\+json["']\s*>(.*?)</script>""",
               source_html,
               flags=re.IGNORECASE | re.DOTALL,
           )
