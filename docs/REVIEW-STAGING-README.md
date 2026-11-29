@@ -17,7 +17,7 @@ The WordPress installation must be at the root of the staging subdomain. The che
 The archive contains only:
 - `free-seo-tools/technical-seo-url-checker/index.html` — development HTML with `noindex,follow` retained and the approved production canonical retained
 - `free-seo-tools/technical-seo-url-checker/assets/` — CSS and JavaScript assets
-- `wp-content/plugins/marketlatch-tool-reviews/marketlatch-tool-reviews.php` — companion review plugin v1.1.1
+- `wp-content/plugins/marketlatch-tool-reviews/marketlatch-tool-reviews.php` — companion review plugin v1.1.2
 - `PRIVACY-POLICY-REVIEW-ADDENDUM.md` — proposed policy text for review on staging
 - `REVIEW-STAGING-README.md` — this guide
 
@@ -71,6 +71,8 @@ Use synthetic names and clearly labelled test comments. Do not invent or publish
 | Form when API fails | Review form stays hidden; checker itself remains usable |
 | Valid user review | POST returns 202; record is Pending |
 | Pending review privacy | Pending review is absent from public GET and public display |
+| Consent audit trail | Administrator can see the exact consent statement, version and UTC timestamp; consent data is absent from public GET |
+| Missing consent evidence | A moderation record without a consent snapshot must not be published |
 | Pending aggregate | Rating count stays 0; no SoftwareApplication review schema |
 | Publish test user review | Public GET includes display name, comment, rating and date; average/count update |
 | Dynamic output | SoftwareApplication JSON-LD appears only after at least one approved user review exists |
