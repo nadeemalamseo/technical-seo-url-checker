@@ -416,7 +416,7 @@
 
           <div class="review-submit-row">
             <button id="review-submit" class="btn btn-primary" type="submit">Submit for moderation</button>
-            <p class="review-privacy-note">No email address is requested. Your display name, feedback and (for tool users) rating are stored in MarketLatch WordPress until reviewed. A temporary HMAC-derived network identifier is used for a five-submission-per-hour rate limit. Requests may share a limit when they use the same network gateway. Read our <a href="https://marketlatch.com/privacy-policy/">Privacy Policy</a>.</p>
+            <p class="review-privacy-note">The form does not ask for an email address. Your display name, feedback and reviewer type are stored in MarketLatch WordPress while a submission is pending and, if approved, while it remains published. Tool-user ratings are displayed with those reviews; developer / QA feedback is shown separately and is not included in the user rating. You can request removal at info@marketlatch.com. A temporary HMAC-derived identifier based on the server-observed connection address enforces a limit of five submissions per hour; the counter expires after one hour. People using a shared gateway may share this limit. Read our <a href="https://marketlatch.com/privacy-policy/">Privacy Policy</a>.</p>
           </div>
           <p id="review-form-status" class="review-form-status" role="status" aria-live="polite" hidden></p>
         </form>
