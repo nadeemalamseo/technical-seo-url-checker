@@ -13,6 +13,7 @@ on:
       - "deployment/**"
       - "docs/CPANEL-UPLOAD-README.md"
       - "docs/PRIVACY-POLICY-REVIEW-ADDENDUM.md"
+      - "docs/REVIEW-STAGING-README.md"
       - "tests/**"
       - ".github/workflows/package-cpanel.yml"
   workflow_dispatch:
@@ -236,5 +237,130 @@ jobs:
         with:
           name: marketlatch-technical-seo-url-checker-cpanel
           path: ${{ runner.temp }}/marketlatch-technical-seo-url-checker-cpanel.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build isolated review staging ZIP
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import os
+          import re
+          import json
+          import shutil
+
+          root = Path.cwd()
+          runner_temp = Path(os.environ["RUNNER_TEMP"])
+          production_url = "https://marketlatch.com/free-seo-tools/technical-seo-url-checker/"
+          package_root = runner_temp / "marketlatch-review-staging-package"
+          tool_root = package_root / "free-seo-tools" / "technical-seo-url-checker"
+          tool_root.mkdir(parents=True, exist_ok=True)
+
+          # Staging must use development HTML, never the production index,follow variant.
+          source_html = (root / "index.html").read_text(encoding="utf-8")
+          preview_robots = '<meta name="robots" content="noindex,follow">'
+          canonical = f'<link rel="canonical" href="{production_url}">'
+          og_url = f'<meta property="og:url" content="{production_url}">'
+          assert source_html.count(preview_robots) == 1, "Staging HTML must retain exactly one noindex,follow robots directive."
+          assert source_html.count(canonical) == 1, "Staging canonical must remain the approved production URL."
+          assert source_html.count(og_url) == 1, "Open Graph URL must remain aligned with the production canonical."
+          assert "form_started_at" not in source_html, "No client-controlled review completion timestamp may be present."
+          assert "while it remains published" in source_html, "Review data retention disclosure is missing."
+          assert "until reviewed" not in source_html, "Stale review retention wording must not ship."
+          assert 'id="tool-review-form"' in source_html
+          assert 'id="tool-user-review-list"' in source_html
+          assert 'id="tool-developer-feedback-list"' in source_html
+
+          jsonld_blocks = re.findall(
+              r"""<script\\s+type=["']application/ld\\+json["']\\s*>(.*?)</script>""",
+              source_html,
+              flags=re.IGNORECASE | re.DOTALL,
+          )
+          assert len(jsonld_blocks) == 1, f"Expected one static base JSON-LD graph, found {len(jsonld_blocks)}."
+          graph_doc = json.loads(jsonld_blocks[0])
+          graph = graph_doc.get("@graph", [])
+          graph_types = {node.get("@type") for node in graph}
+          assert {"Organization", "Person", "WebSite", "WebPage"}.issubset(graph_types)
+          assert "SoftwareApplication" not in graph_types
+          assert "Review" not in graph_types, "No review markup may be shipped before genuine approved staging/production reviews exist."
+
+          required_files = [
+              "assets/css/styles.css",
+              "assets/js/app.js",
+              "assets/js/html-inspector.js",
+              "assets/js/live-checker.js",
+              "assets/js/motion.js",
+              "assets/js/reviews.js",
+          ]
+          for relative in required_files:
+              source = root / relative
+              assert source.is_file(), f"Missing required source asset: {relative}"
+              destination = tool_root / relative
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(source, destination)
+          (tool_root / "index.html").write_text(source_html, encoding="utf-8")
+
+          plugin_source = root / "wordpress-plugin" / "marketlatch-tool-reviews" / "marketlatch-tool-reviews.php"
+          assert plugin_source.is_file(), "Missing review plugin source."
+          plugin_text = plugin_source.read_text(encoding="utf-8")
+          assert " * Version: 1.1.1" in plugin_text
+          assert "'post_status' => 'pending'" in plugin_text
+          assert "'developer_qa'" in plugin_text and "'tool_user'" in plugin_text
+          assert "does not add to the public user star average" in plugin_text
+          assert "form_started_at" not in plugin_text
+          plugin_destination = package_root / "wp-content" / "plugins" / "marketlatch-tool-reviews" / "marketlatch-tool-reviews.php"
+          plugin_destination.parent.mkdir(parents=True, exist_ok=True)
+          shutil.copy2(plugin_source, plugin_destination)
+
+          staging_readme = root / "docs" / "REVIEW-STAGING-README.md"
+          privacy_addendum = root / "docs" / "PRIVACY-POLICY-REVIEW-ADDENDUM.md"
+          assert staging_readme.is_file(), "Missing review staging instructions."
+          assert privacy_addendum.is_file(), "Missing review privacy addendum."
+          shutil.copy2(staging_readme, package_root / "REVIEW-STAGING-README.md")
+          shutil.copy2(privacy_addendum, package_root / "PRIVACY-POLICY-REVIEW-ADDENDUM.md")
+
+          zip_path = runner_temp / "marketlatch-technical-seo-url-checker-review-staging.zip"
+          with ZipFile(zip_path, "w", ZIP_DEFLATED) as archive:
+              for file in package_root.rglob("*"):
+                  if file.is_file():
+                      archive.write(file, file.relative_to(package_root).as_posix())
+
+          expected = {
+              "free-seo-tools/technical-seo-url-checker/index.html",
+              "free-seo-tools/technical-seo-url-checker/assets/css/styles.css",
+              "free-seo-tools/technical-seo-url-checker/assets/js/app.js",
+              "free-seo-tools/technical-seo-url-checker/assets/js/html-inspector.js",
+              "free-seo-tools/technical-seo-url-checker/assets/js/live-checker.js",
+              "free-seo-tools/technical-seo-url-checker/assets/js/motion.js",
+              "free-seo-tools/technical-seo-url-checker/assets/js/reviews.js",
+              "wp-content/plugins/marketlatch-tool-reviews/marketlatch-tool-reviews.php",
+              "REVIEW-STAGING-README.md",
+              "PRIVACY-POLICY-REVIEW-ADDENDUM.md",
+          }
+          with ZipFile(zip_path) as archive:
+              names = set(archive.namelist())
+              assert archive.testzip() is None, "Staging ZIP CRC check failed."
+              assert names == expected, f"Unexpected staging archive contents: {sorted(names ^ expected)}"
+              html_in_zip = archive.read("free-seo-tools/technical-seo-url-checker/index.html").decode("utf-8")
+              assert preview_robots in html_in_zip
+              assert '<meta name="robots" content="index,follow">' not in html_in_zip
+              assert 'const endpoint = "/wp-json/marketlatch/v1/tool-reviews/technical-seo-url-checker";' in (root / "assets/js/reviews.js").read_text(encoding="utf-8")
+              assert "free-seo-tools/index.php" not in names
+              assert "free-seo-tools-sitemap.xml" not in names
+
+          print("Staging HTML robots: noindex,follow")
+          print(f"Staging canonical: {production_url}")
+          print("Plugin included but not activated; no staging or production database is included.")
+          print("Excluded: parent-directory bridge, sitemap, WordPress core and live database.")
+          print(f"Staging ZIP created: {zip_path} ({zip_path.stat().st_size} bytes)")
+          PY
+
+      - name: Upload review staging package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: marketlatch-technical-seo-url-checker-review-staging
+          path: ${{ runner.temp }}/marketlatch-technical-seo-url-checker-review-staging.zip
           if-no-files-found: error
           retention-days: 14
