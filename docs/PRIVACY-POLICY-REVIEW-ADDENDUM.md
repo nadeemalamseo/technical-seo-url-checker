@@ -4,7 +4,7 @@ Use this proposed section in the existing MarketLatch Privacy Policy before acti
 
 ## Reviews and feedback submitted on our free SEO tools
 
-When you submit a review or feedback through a MarketLatch tool page, we collect the display name you provide, the written feedback, and the feedback type you select (tool user or developer / QA contributor). If you submit as a tool user, we also collect the 1–5 star rating you select. The form does not request an email address.
+When you submit a review or feedback through a MarketLatch tool page, we collect the display name you provide, the written feedback, and the feedback type you select (tool user or developer / QA contributor). If you submit as a tool user, we also collect the 1–5 star rating you select. The form does not request an email address. The form requires you to tick a publication-consent checkbox. To retain evidence of what you agreed to, we store the exact consent wording, its version identifier, and a UTC timestamp with the private moderation record. This consent snapshot is accessible to authorized administrators and is not displayed with the public review.
 
 We use this information to review submissions, moderate them, publish approved feedback on the relevant tool page, and — for approved tool-user reviews only — calculate the displayed user rating and review count. Developer / QA feedback is displayed separately and is not included in the public tool-user rating.
 
@@ -16,7 +16,7 @@ To reduce automated or excessive submissions, the review form uses a same-origin
 
 ## Storage, publication and removal requests
 
-Review submissions are stored in our WordPress website as moderation records. Pending submissions are visible to authorized site administrators. Approved submissions are visible to public visitors on the relevant tool page. The current plugin does not automatically delete review records after a fixed number of days or months. Records remain in the WordPress moderation system until an authorized administrator deletes them or a verified removal request is processed. Approved reviews may remain visible while they are relevant to the tool. MarketLatch should periodically review whether stored feedback is still required and remove records that are no longer needed.
+Review submissions and their consent snapshots are stored in our WordPress website as moderation records. Pending submissions and their consent details are visible to authorized site administrators. Approved submissions are visible to public visitors on the relevant tool page; the consent snapshot remains private. The current plugin does not automatically delete review records after a fixed number of days or months. Records remain in the WordPress moderation system until an authorized administrator deletes them or a verified removal request is processed. Approved reviews may remain visible while they are relevant to the tool. MarketLatch should periodically review whether stored feedback is still required and remove records that are no longer needed.
 
 To ask us to correct or remove a review you submitted, contact MarketLatch using the contact details on our Contact page or info@marketlatch.com. We may need enough information to locate the submission and verify that the request relates to you.
 
