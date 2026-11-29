@@ -235,6 +235,93 @@
       </div>
     </section>
 
+    <section class="content-section review-section" id="tool-reviews" aria-labelledby="tool-reviews-heading">
+      <div class="section-intro">
+        <span class="section-kicker">Community feedback</span>
+        <h2 id="tool-reviews-heading">Reviews of the MarketLatch Technical SEO Checker</h2>
+        <p>Have you used the checker? Share an honest review about your experience. Feedback from developers who helped build or test the tool is displayed separately from user reviews.</p>
+      </div>
+
+      <div class="review-summary" aria-live="polite" aria-atomic="true">
+        <div class="review-summary-score">
+          <strong id="review-average">Loading reviews…</strong>
+          <span id="review-summary-stars" class="review-summary-stars" hidden aria-hidden="true"></span>
+        </div>
+        <p id="review-count">Approved user reviews only. Developer and QA feedback is shown separately.</p>
+      </div>
+
+      <div class="review-lists">
+        <div class="review-list-column">
+          <h3>Tool user reviews</h3>
+          <div id="tool-user-review-list" class="review-card-list" aria-live="polite">
+            <p class="review-empty">Loading published reviews…</p>
+          </div>
+        </div>
+        <div id="developer-feedback-wrap" class="review-list-column developer-feedback-column" hidden>
+          <h3>Developer &amp; QA feedback</h3>
+          <p class="review-list-note">Development feedback is labelled separately and does not affect the public user rating.</p>
+          <div id="tool-developer-feedback-list" class="review-card-list"></div>
+        </div>
+      </div>
+
+      <div class="review-form-wrap">
+        <div class="review-form-heading">
+          <span class="section-kicker">Share your experience</span>
+          <h3>Help us improve the tool</h3>
+          <p>Submissions are reviewed by MarketLatch before publication. Please share specific, honest feedback based on your own use or testing.</p>
+        </div>
+        <form id="tool-review-form" class="tool-review-form" method="post" action="" hidden>
+          <div class="review-form-grid">
+            <div class="review-field">
+              <label for="reviewer-name">Display name</label>
+              <input id="reviewer-name" name="name" type="text" minlength="2" maxlength="60" autocomplete="name" required placeholder="Name shown with your feedback">
+            </div>
+            <div class="review-field">
+              <label for="reviewer-type">Your relationship to the tool</label>
+              <select id="reviewer-type" name="reviewer_type" required>
+                <option value="tool_user">I used the checker</option>
+                <option value="developer_qa">I helped develop or test the checker</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset id="review-rating-field" class="review-rating-field">
+            <legend>Your rating</legend>
+            <div class="review-rating-options">
+              <label><input type="radio" name="rating" value="1" required><span aria-hidden="true">★</span><span class="visually-hidden">1 star</span></label>
+              <label><input type="radio" name="rating" value="2" required><span aria-hidden="true">★</span><span class="visually-hidden">2 stars</span></label>
+              <label><input type="radio" name="rating" value="3" required><span aria-hidden="true">★</span><span class="visually-hidden">3 stars</span></label>
+              <label><input type="radio" name="rating" value="4" required><span aria-hidden="true">★</span><span class="visually-hidden">4 stars</span></label>
+              <label><input type="radio" name="rating" value="5" required><span aria-hidden="true">★</span><span class="visually-hidden">5 stars</span></label>
+            </div>
+            <p class="review-field-help">Only people who used the tool can submit a star rating. Developer and QA feedback is not included in the user average.</p>
+          </fieldset>
+
+          <div class="review-field">
+            <label for="review-text">Your feedback</label>
+            <textarea id="review-text" name="review" rows="5" minlength="30" maxlength="1500" required placeholder="What worked well? What was confusing? What should we improve?"></textarea>
+            <span class="review-field-help">30–1,500 characters. Avoid sharing private or confidential information.</span>
+          </div>
+
+          <label class="review-consent">
+            <input type="checkbox" name="consent" required>
+            <span>I confirm this feedback reflects my own experience or testing, and I allow MarketLatch to publish it with the display name above after moderation.</span>
+          </label>
+
+          <div class="review-honeypot" aria-hidden="true">
+            <label for="review-company-website">Leave this field empty</label>
+            <input id="review-company-website" name="company_website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="review-submit-row">
+            <button id="review-submit" class="btn btn-primary" type="submit">Submit for moderation</button>
+            <p class="review-privacy-note">The form does not ask for an email address. Your display name, feedback and reviewer type are stored in MarketLatch WordPress while a submission is pending and, if approved, while it remains published. Tool-user ratings are displayed with those reviews; developer / QA feedback is shown separately and is not included in the user rating. You can request removal at info@marketlatch.com. A temporary HMAC-derived identifier based on the server-observed connection address enforces a limit of five submissions per hour; the counter expires after one hour. People using a shared gateway may share this limit. Read our <a href="https://marketlatch.com/privacy-policy/">Privacy Policy</a>.</p>
+          </div>
+          <p id="review-form-status" class="review-form-status" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
+    </section>
+
     <section class="panel" aria-labelledby="limits-heading">
       <div class="panel-heading">
         <div>
@@ -336,92 +423,7 @@
       </div>
     </section>
 
-    <section class="content-section review-section" id="tool-reviews" aria-labelledby="tool-reviews-heading">
-      <div class="section-intro">
-        <span class="section-kicker">Community feedback</span>
-        <h2 id="tool-reviews-heading">Reviews of the MarketLatch Technical SEO Checker</h2>
-        <p>Have you used the checker? Share an honest review about your experience. Feedback from developers who helped build or test the tool is displayed separately from user reviews.</p>
-      </div>
-
-      <div class="review-summary" aria-live="polite" aria-atomic="true">
-        <div class="review-summary-score">
-          <strong id="review-average">Loading reviews…</strong>
-          <span id="review-summary-stars" class="review-summary-stars" hidden aria-hidden="true"></span>
-        </div>
-        <p id="review-count">Approved user reviews only. Developer and QA feedback is shown separately.</p>
-      </div>
-
-      <div class="review-lists">
-        <div class="review-list-column">
-          <h3>Tool user reviews</h3>
-          <div id="tool-user-review-list" class="review-card-list" aria-live="polite">
-            <p class="review-empty">Loading published reviews…</p>
-          </div>
-        </div>
-        <div id="developer-feedback-wrap" class="review-list-column developer-feedback-column" hidden>
-          <h3>Developer &amp; QA feedback</h3>
-          <p class="review-list-note">Development feedback is labelled separately and does not affect the public user rating.</p>
-          <div id="tool-developer-feedback-list" class="review-card-list"></div>
-        </div>
-      </div>
-
-      <div class="review-form-wrap">
-        <div class="review-form-heading">
-          <span class="section-kicker">Share your experience</span>
-          <h3>Help us improve the tool</h3>
-          <p>Submissions are reviewed by MarketLatch before publication. Please share specific, honest feedback based on your own use or testing.</p>
-        </div>
-        <form id="tool-review-form" class="tool-review-form" method="post" action="" hidden>
-          <div class="review-form-grid">
-            <div class="review-field">
-              <label for="reviewer-name">Display name</label>
-              <input id="reviewer-name" name="name" type="text" minlength="2" maxlength="60" autocomplete="name" required placeholder="Name shown with your feedback">
-            </div>
-            <div class="review-field">
-              <label for="reviewer-type">Your relationship to the tool</label>
-              <select id="reviewer-type" name="reviewer_type" required>
-                <option value="tool_user">I used the checker</option>
-                <option value="developer_qa">I helped develop or test the checker</option>
-              </select>
-            </div>
-          </div>
-
-          <fieldset id="review-rating-field" class="review-rating-field">
-            <legend>Your rating</legend>
-            <div class="review-rating-options">
-              <label><input type="radio" name="rating" value="1" required><span aria-hidden="true">★</span><span class="visually-hidden">1 star</span></label>
-              <label><input type="radio" name="rating" value="2" required><span aria-hidden="true">★</span><span class="visually-hidden">2 stars</span></label>
-              <label><input type="radio" name="rating" value="3" required><span aria-hidden="true">★</span><span class="visually-hidden">3 stars</span></label>
-              <label><input type="radio" name="rating" value="4" required><span aria-hidden="true">★</span><span class="visually-hidden">4 stars</span></label>
-              <label><input type="radio" name="rating" value="5" required><span aria-hidden="true">★</span><span class="visually-hidden">5 stars</span></label>
-            </div>
-            <p class="review-field-help">Only people who used the tool can submit a star rating. Developer and QA feedback is not included in the user average.</p>
-          </fieldset>
-
-          <div class="review-field">
-            <label for="review-text">Your feedback</label>
-            <textarea id="review-text" name="review" rows="5" minlength="30" maxlength="1500" required placeholder="What worked well? What was confusing? What should we improve?"></textarea>
-            <span class="review-field-help">30–1,500 characters. Avoid sharing private or confidential information.</span>
-          </div>
-
-          <label class="review-consent">
-            <input type="checkbox" name="consent" required>
-            <span>I confirm this feedback reflects my own experience or testing, and I allow MarketLatch to publish it with the display name above after moderation.</span>
-          </label>
-
-          <div class="review-honeypot" aria-hidden="true">
-            <label for="review-company-website">Leave this field empty</label>
-            <input id="review-company-website" name="company_website" type="text" tabindex="-1" autocomplete="off">
-          </div>
-
-          <div class="review-submit-row">
-            <button id="review-submit" class="btn btn-primary" type="submit">Submit for moderation</button>
-            <p class="review-privacy-note">The form does not ask for an email address. Your display name, feedback and reviewer type are stored in MarketLatch WordPress while a submission is pending and, if approved, while it remains published. Tool-user ratings are displayed with those reviews; developer / QA feedback is shown separately and is not included in the user rating. You can request removal at info@marketlatch.com. A temporary HMAC-derived identifier based on the server-observed connection address enforces a limit of five submissions per hour; the counter expires after one hour. People using a shared gateway may share this limit. Read our <a href="https://marketlatch.com/privacy-policy/">Privacy Policy</a>.</p>
-          </div>
-          <p id="review-form-status" class="review-form-status" role="status" aria-live="polite" hidden></p>
-        </form>
-      </div>
-    </section>
+    
 
     <section class="content-section faq-section" aria-labelledby="faq-heading">
       <div class="section-intro">
