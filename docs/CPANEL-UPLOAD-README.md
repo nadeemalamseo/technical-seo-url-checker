@@ -92,6 +92,8 @@ Recommended staging origin: `https://reviews-staging.marketlatch.com/` (create t
 
 A staging clone contains a copy of the production database and may therefore contain customer, order, contact and user data. Keep access restricted, disable integrations as above, and delete the staging clone and its backup files securely after the review project is completed, unless there is an approved reason to retain it.
 
+The current review plugin candidate is v1.1.2. It stores a private snapshot of the required publication consent (exact statement, version identifier and UTC timestamp) with each accepted submission and displays that snapshot in the Administrator moderation panel. The consent snapshot is not included in public review API output. A submission without a saved consent snapshot must not be published.
+
 ## How reviews work
 
 - Visitors choose either “I used the checker” or “I helped develop or test the checker”.
