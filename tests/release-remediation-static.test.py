@@ -14,6 +14,8 @@ checks = {
     "No-script safety disclosure exists": "JavaScript is required." in html and "cannot be submitted accidentally" in html,
     "Core forms exposed only after handlers": app.rfind("urlForm.hidden = false;") > app.rfind('clearHtmlButton.addEventListener("click"'),
     "Review form only revealed after successful REST response": "form.hidden = false;" in reviews and "form.hidden = true;" in reviews and reviews.index("form.hidden = false;") < reviews.rindex("form.hidden = true;"),
+    "Review privacy disclosure distinguishes pending from published retention": "while a submission is pending" in html and "while it remains published" in html and "until reviewed" not in html,
+    "Review privacy disclosure states no email and one-hour HMAC rate limit": "does not ask for an email address" in html and "expires after one hour" in html and "five submissions per hour" in html,
     "Client-controlled timestamp removed": "form_started_at" not in html and "form_started_at" not in reviews and "form_started_at" not in php,
     "Dedicated review capability type": "array( 'mltr_review', 'mltr_reviews' )" in php,
     "Moderation caps granted on activation or admin migration": "register_activation_hook( __FILE__" in php and "maybe_upgrade_capabilities" in php,
