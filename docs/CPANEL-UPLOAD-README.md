@@ -73,6 +73,25 @@ The ZIP also contains the optional parent bridge, the WordPress review plugin, u
 
 Uploading the static checker while keeping the plugin staged/inactive does not enable review submission storage. When the review endpoint is unavailable, the review form remains hidden and the core checker stays usable.
 
+## Create a protected WordPress staging site before plugin testing
+
+The existing static folder `/ml-freetool/` is not a WordPress staging clone. The review plugin must be tested in a separate WordPress installation on a dedicated staging subdomain before any production activation.
+
+Recommended staging origin: `https://reviews-staging.marketlatch.com/` (create this only after confirming DNS and SSL are configured).
+
+1. **Back up production first.** Create and download a full files-and-database backup. Do not use “Push to Live” at any point during this review project.
+2. **Check Softaculous first.** In cPanel open **Exclusive for Namecheap Customers → Softaculous Apps Installer → All Installations**. If the MarketLatch production WordPress installation is listed, use its **Create Staging** action and choose the dedicated staging subdomain as the destination domain, leaving **In Directory** empty so WordPress is installed at the subdomain root. Namecheap documents this flow in [How to work with scripts in Softaculous](https://www.namecheap.com/support/knowledgebase/article.aspx/1258/2182/how-to-work-with-scripts-in-softaculous/). If your site is not managed by Softaculous, follow its [WordPress staging guide](https://www.namecheap.com/support/knowledgebase/article.aspx/10076/2187/how-to-create-a-wordpress-staging-site/): create a fresh WordPress installation at the staging subdomain root, then use the already-installed All-in-One WP Migration plugin to export production and import the copy into staging.
+3. **Use a subdomain root, not a path such as `marketlatch.com/staging/`.** The checker calls the REST API at the origin-root path `/wp-json/marketlatch/v1/tool-reviews/technical-seo-url-checker`. A subdirectory clone could make that request hit the production WordPress origin instead of the staging installation. Keep the staging WordPress `home_url` and the checker page on the same staging subdomain.
+4. **Protect it before testing.** In cPanel File Manager identify the staging subdomain's document root and enable **Directory Privacy** for that whole root. Set a strong password. Also disable search-engine visibility in the staging WordPress/Softaculous settings; that is an extra safeguard, not a replacement for password protection. Do not add the staging URL to any sitemap or Search Console property.
+5. **Disable live integrations on the clone.** Before testing, disable outgoing mail/SMTP, FluentCRM automations, WooCommerce checkout/payment gateways, live analytics/ad pixels and any other integration that could send a real message, charge money, alter customer data or call a production API. Disable WordPress Cron on staging through Softaculous WordPress Manager or an equivalent staging-only setting. Keep the production site and its scheduled tasks untouched.
+6. **Apply the review Privacy Policy addendum on staging.** Use the staging copy of the Privacy Policy for the test environment. Keep the production policy unchanged until the text is approved and the staging workflow passes.
+7. **Install and activate the review plugin only on staging.** Upload `marketlatch-tool-reviews.php` to the staging WordPress plugin directory, then activate it in the staging dashboard. Do not install or activate it on production at this stage.
+8. **Copy the development checker page to staging.** Use the development/source HTML with its `noindex,follow` directive (not the indexable production HTML) and copy the CSS/JavaScript assets to `/free-seo-tools/technical-seo-url-checker/` on the staging subdomain. Ensure the page and its `/wp-json/` endpoint resolve on the same staging hostname.
+9. **Use clearly synthetic test submissions only.** Test user and developer/QA flows with a test display name and test text. Publish a test user review only on staging to verify the average and dynamic schema, then delete all test records. Never present staging test content as a real customer review.
+10. **Never push the staging database or files to production.** This staging clone is for review-plugin verification only. The production checker, WordPress database, customers, orders, CRM contacts, live email setup and Rank Math configuration must remain unchanged.
+
+A staging clone contains a copy of the production database and may therefore contain customer, order, contact and user data. Keep access restricted, disable integrations as above, and delete the staging clone and its backup files securely after the review project is completed, unless there is an approved reason to retain it.
+
 ## How reviews work
 
 - Visitors choose either “I used the checker” or “I helped develop or test the checker”.
