@@ -192,7 +192,10 @@ jobs:
           assert plugin_text.count("self::delete_lock_if_value_matches(") >= 2
           assert "self::get_review_ratings( $user_posts )" in plugin_text
           assert "MAX(CAST(meta_value AS UNSIGNED))" in plugin_text
-          assert " * Version: 1.1.1" in plugin_text
+          assert " * Version: 1.1.2" in plugin_text
+          assert "CONSENT_VERSION = '2026-11-29-v1'" in plugin_text
+          assert "_mltr_consent_text" in plugin_text and "_mltr_consent_at_utc" in plugin_text
+          assert "Consent wording recorded" in plugin_text
           assert "form_started_at" not in production_html
           assert '<form id="url-form" method="post" action="" novalidate hidden>' in production_html
           assert '<form id="html-form" method="post" action="" novalidate hidden>' in production_html
@@ -305,7 +308,10 @@ jobs:
           plugin_source = root / "wordpress-plugin" / "marketlatch-tool-reviews" / "marketlatch-tool-reviews.php"
           assert plugin_source.is_file(), "Missing review plugin source."
           plugin_text = plugin_source.read_text(encoding="utf-8")
-          assert " * Version: 1.1.1" in plugin_text
+          assert " * Version: 1.1.2" in plugin_text
+          assert "CONSENT_VERSION = '2026-11-29-v1'" in plugin_text
+          assert "_mltr_consent_text" in plugin_text and "_mltr_consent_at_utc" in plugin_text
+          assert "Consent wording recorded" in plugin_text
           assert "'post_status' => 'pending'" in plugin_text
           assert "'developer_qa'" in plugin_text and "'tool_user'" in plugin_text
           assert "does not add to the public user star average" in plugin_text
