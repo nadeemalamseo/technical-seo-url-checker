@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MarketLatch Tool Reviews
  * Description: Moderated reviews and developer feedback for MarketLatch static tools.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: MarketLatch
  * License: GPL-2.0-or-later
  */
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class MarketLatch_Tool_Reviews {
-	const VERSION      = '1.1.0';
+	const VERSION      = '1.1.1';
 	const MAX_BODY_BYTES = 10000;
 	const SUMMARY_CACHE_TTL = 300;
 	const POST_TYPE    = 'ml_tool_review';
@@ -22,6 +22,7 @@ final class MarketLatch_Tool_Reviews {
 	const TOOL_NAME    = 'MarketLatch Technical SEO URL Checker';
 	const MAX_REVIEWS  = 40;
 	const RATE_LIMIT   = 5;
+	const RATE_LIMIT_LOCK_STALE_AFTER = 30;
 
 	public static function init() {
 		register_activation_hook( __FILE__, array( __CLASS__, 'activate' ) );
@@ -177,6 +178,34 @@ final class MarketLatch_Tool_Reviews {
 		}
 	}
 
+
+    private static function get_review_ratings( $posts ) {
+        if ( empty( $posts ) ) {
+            return array();
+        }
+
+        $post_ids = array_values( array_unique( array_filter( array_map( 'absint', wp_list_pluck( $posts, 'ID' ) ) ) ) );
+        if ( empty( $post_ids ) ) {
+            return array();
+        }
+
+        global $wpdb;
+        $ids_sql = implode( ',', $post_ids );
+        $sql = $wpdb->prepare(
+            "SELECT post_id, MAX(CAST(meta_value AS UNSIGNED)) AS rating
+            FROM {$wpdb->postmeta}
+            WHERE meta_key = %s AND meta_value IN ('1','2','3','4','5') AND post_id IN ({$ids_sql})
+            GROUP BY post_id",
+            '_mltr_rating'
+        );
+        $rows = $wpdb->get_results( $sql, ARRAY_A );
+        $ratings = array();
+        foreach ( $rows as $row ) {
+            $ratings[ (int) $row['post_id'] ] = (int) $row['rating'];
+        }
+        return $ratings;
+    }
+
 	public static function get_reviews() {
 		$summary = self::get_rating_summary();
 		$user_posts = get_posts(
@@ -210,10 +239,12 @@ final class MarketLatch_Tool_Reviews {
 			)
 		);
 
+		$ratings_by_post = self::get_review_ratings( $user_posts );
+
 		$user_reviews = array();
 		$developer_notes = array();
 		foreach ( $user_posts as $post ) {
-			$rating = (int) get_post_meta( $post->ID, '_mltr_rating', true );
+			$rating = isset( $ratings_by_post[ $post->ID ] ) ? $ratings_by_post[ $post->ID ] : 0;
 			if ( $rating < 1 || $rating > 5 ) {
 				continue;
 			}
@@ -321,43 +352,83 @@ final class MarketLatch_Tool_Reviews {
 		return strtolower( $origin_parts['host'] ) === strtolower( $site_parts['host'] ) && $origin_port === $site_port;
 	}
 
-	private static function rate_limit_passes() {
-		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		if ( '' === $remote_addr || ! filter_var( $remote_addr, FILTER_VALIDATE_IP ) ) {
-			return false;
-		}
-		$identifier = hash_hmac( 'sha256', $remote_addr, wp_salt( 'auth' ) );
-		$key = 'mltr_rl_' . $identifier;
-		$lock_key = '_mltr_lock_' . $identifier;
-		$lock_token = wp_generate_uuid4();
-		$lock_data = array( 'token' => $lock_token, 'created' => time() );
-		// The unique option_name index provides an atomic cross-worker lock.
-		// Busy locks fail closed; stale locks are recovered after 10 seconds.
-		if ( ! add_option( $lock_key, $lock_data, '', false ) ) {
-			$existing_lock = get_option( $lock_key );
-			if ( is_array( $existing_lock ) && ! empty( $existing_lock['created'] ) && (int) $existing_lock['created'] < time() - 10 ) {
-				delete_option( $lock_key );
-				if ( ! add_option( $lock_key, $lock_data, '', false ) ) {
-					return false;
-				}
-			} else {
-				return false;
-			}
-		}
-		try {
-			$count = (int) get_transient( $key );
-			if ( $count >= self::RATE_LIMIT ) {
-				return false;
-			}
-			set_transient( $key, $count + 1, HOUR_IN_SECONDS );
-			return true;
-		} finally {
-			$current_lock = get_option( $lock_key );
-			if ( is_array( $current_lock ) && isset( $current_lock['token'] ) && hash_equals( $lock_token, (string) $current_lock['token'] ) ) {
-				delete_option( $lock_key );
-			}
-		}
-	}
+    private static function get_raw_option_value( $option_name ) {
+        global $wpdb;
+        return $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s LIMIT 1",
+                $option_name
+            )
+        );
+    }
+
+    private static function delete_lock_if_value_matches( $option_name, $expected_raw_value ) {
+        if ( ! is_string( $expected_raw_value ) || '' === $expected_raw_value ) {
+            return false;
+        }
+
+        global $wpdb;
+        $deleted = $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM {$wpdb->options} WHERE option_name = %s AND BINARY option_value = BINARY %s",
+                $option_name,
+                $expected_raw_value
+            )
+        );
+        if ( 1 !== (int) $deleted ) {
+            return false;
+        }
+
+        // Direct SQL bypasses the Options API, so invalidate its related caches.
+        wp_cache_delete( $option_name, 'options' );
+        wp_cache_delete( 'notoptions', 'options' );
+        wp_cache_delete( 'alloptions', 'options' );
+        return true;
+    }
+
+    private static function rate_limit_passes() {
+        $remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+        if ( '' === $remote_addr || ! filter_var( $remote_addr, FILTER_VALIDATE_IP ) ) {
+            return false;
+        }
+        $identifier = hash_hmac( 'sha256', $remote_addr, wp_salt( 'auth' ) );
+        $key = 'mltr_rl_' . $identifier;
+        $lock_key = '_mltr_lock_' . $identifier;
+        $lock_token = wp_generate_uuid4();
+        $lock_data = array( 'token' => $lock_token, 'created' => time() );
+
+        // add_option() is atomic because option_name is unique. A stale lock is
+        // removed only when its exact database value still matches what we read.
+        if ( ! add_option( $lock_key, $lock_data, '', false ) ) {
+            $existing_lock_raw = self::get_raw_option_value( $lock_key );
+            $existing_lock = null === $existing_lock_raw ? null : maybe_unserialize( $existing_lock_raw );
+            if ( is_array( $existing_lock ) && ! empty( $existing_lock['created'] ) && (int) $existing_lock['created'] < time() - self::RATE_LIMIT_LOCK_STALE_AFTER ) {
+                if ( ! self::delete_lock_if_value_matches( $lock_key, $existing_lock_raw ) ) {
+                    return false;
+                }
+                if ( ! add_option( $lock_key, $lock_data, '', false ) ) {
+                    return false;
+                }
+            } else {
+                return false;
+            }
+        }
+
+        try {
+            $count = (int) get_transient( $key );
+            if ( $count >= self::RATE_LIMIT ) {
+                return false;
+            }
+            set_transient( $key, $count + 1, HOUR_IN_SECONDS );
+            return true;
+        } finally {
+            $current_lock_raw = self::get_raw_option_value( $lock_key );
+            $current_lock = null === $current_lock_raw ? null : maybe_unserialize( $current_lock_raw );
+            if ( is_array( $current_lock ) && isset( $current_lock['token'] ) && hash_equals( $lock_token, (string) $current_lock['token'] ) ) {
+                self::delete_lock_if_value_matches( $lock_key, $current_lock_raw );
+            }
+        }
+    }
 
 	public static function submit_review( WP_REST_Request $request ) {
 		if ( ! self::origin_is_same_site() ) {
